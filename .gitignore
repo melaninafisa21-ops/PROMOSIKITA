@@ -1,0 +1,30 @@
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies and generated files
+/vendor/
+/node_modules/
+/coverage/
+*.log
+*.tmp
+*.bak
+
+# Local database/runtime data (keep database/*.sql)
+/database/data/
+/database/*.sqlite
+/database/*.sqlite3
+/database/*.db
+
+# Uploaded files and PHP sessions
+/php_app/uploads/*
+!/php_app/uploads/.gitkeep
+*.sess
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Seller - PromosiKita</title>
+  <meta name="theme-color" content="#87304e" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container nav">
+      <a class="brand" href="index.html">PromosiKita</a>
+      <nav class="nav-links" id="navUser"></nav>
+    </div>
+  </header>
+
+  <main class="container dashboard-wrap" id="dashboardPage">
+    <aside class="sidebar-card">
+      <h3>Profil seller</h3>
+      <div id="userName">Memuat...</div>
+      <div id="userMeta">Memuat...</div>
+
+      <div class="stat-list">
+        <div class="stat-item">
+          <span>Total Listing</span>
+          <strong data-stat="total">0</strong>
+        </div>
+        <div class="stat-item">
+          <span>Disetujui</span>
+          <strong data-stat="approved">0</strong>
+        </div>
+        <div class="stat-item">
+          <span>Menunggu</span>
+          <strong data-stat="pending">0</strong>
+        </div>
+        <div class="stat-item">
+          <span>Klik keluar</span>
+          <strong data-stat="clicks">0</strong>
+        </div>
+      </div>
+    </aside>
+
+    <section class="main-card">
+      <h3>Tambah listing baru</h3>
+
+      <form id="listingForm" class="listing-form">
+        <div class="form-grid">
+          <div class="field">
+            <label for="title">Judul produk</label>
+            <input id="title" type="text" placeholder="Contoh: Tas Wanita Aesthetic" required />
+          </div>
+          <div class="field">
+            <label for="category">Kategori</label>
+            <select id="category" required>
+              <option value="Pakaian">Pakaian</option>
+              <option value="Makanan">Makanan</option>
+              <option value="Kosmetik">Kosmetik</option>
+              <option value="Tas">Tas</option>
+              <option value="Kerajinan">Kerajinan</option>
+              <option value="Buku">Buku</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="price">Harga</label>
+            <input id="price" type="number" min="1000" placeholder="150000" required />
+          </div>
+          <div class="field">
+            <label for="emoji">Emoji produk</label>
+            <input id="emoji" type="text" value="📦" maxlength="2" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Link penjualan</label>
+          <div id="salesLinks" class="sales-links-editor">
+            <div class="sales-link-row">
+              <select name="platform" aria-label="Platform penjualan">
+                <option value="Shopee">Shopee</option>
+                <option value="Tokopedia">Tokopedia</option>
+                <option value="Lazada">Lazada</option>
+                <option value="WhatsApp">WhatsApp</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+              <input name="url" type="url" placeholder="https://tautan-toko-anda" required />
+            </div>
+          </div>
+          <button class="btn btn-outline" id="addSalesLink" type="button">+ Tambah link marketplace</button>
+          <span class="form-note">Gunakan URL lengkap yang diawali https:// atau http://. Setiap produk dapat memiliki beberapa link penjualan.</span>
+        </div>
+
+        <button class="btn btn-primary" type="submit">Posting listing</button>
+      </form>
+
+      <h3 style="margin-top: 30px;">Riwayat listing</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Produk</th>
+              <th>Kategori</th>
+              <th>Harga</th>
+              <th>Status</th>
+              <th>Klik</th>
+            </tr>
+          </thead>
+          <tbody id="sellerTableBody">
+            <tr>
+              <td colspan="5" class="empty-state">Memuat...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">© <span id="year"></span> PromosiKita</div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#87304e" />
+  <meta name="description" content="Temukan produk UMKM dan kunjungi kanal penjualan langsung dari penjual." />
+  <title>PromosiKita | Temukan Produk UMKM</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container nav">
+      <a class="brand" href="index.html">PromosiKita</a>
+      <nav class="nav-links" id="navUser" aria-label="Navigasi utama">
+        <a href="#fitur">Fitur</a>
+        <a href="#kategori">Kategori</a>
+        <a href="login.html">Login</a>
+        <a href="register.html" class="btn btn-secondary">Daftar</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-wrap">
+        <div>
+          <h1>Temukan produk UMKM favoritmu dengan lebih cepat.</h1>
+          <p>Jelajahi produk dari berbagai usaha lokal, lalu hubungi penjual melalui WhatsApp atau kunjungi toko mereka di marketplace.</p>
+          <div class="hero-actions">
+            <a href="#kategori" class="btn btn-primary">Jelajahi Produk</a>
+            <a href="register.html" class="btn btn-secondary">Daftar Jadi Seller</a>
+          </div>
+          <div class="stats">
+            <div><strong>6</strong><span>kategori produk</span></div>
+            <div><strong>Langsung</strong><span>ke toko penjual</span></div>
+            <div><strong>Gratis</strong><span>untuk mulai promosi</span></div>
+          </div>
+        </div>
+        <div class="hero-card">
+          <div class="mini-card">
+            <h3>Promosi UMKM dalam satu etalase</h3>
+            <div class="tag">Shopee · Tokopedia · Lazada · WhatsApp</div>
+            <p>Temukan produk, pilih kanal penjualan, dan lanjutkan transaksi langsung dengan seller.</p>
+          </div>
+          <div class="mini-card">
+            <h3>Untuk seller lokal</h3>
+            <p>Pasang listing produk dan tautkan kanal jualan yang sudah Anda gunakan.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="fitur">
+      <div class="container">
+        <div class="section-title">
+          <h2>Promosi sederhana untuk UMKM</h2>
+          <p>Produk dipajang di PromosiKita, transaksi tetap dilakukan di kanal seller.</p>
+        </div>
+        <div class="features">
+          <article class="feature"><div class="icon">✓</div><h3>Daftar seller</h3><p>Buat akun dan kelola listing produk sendiri.</p></article>
+          <article class="feature"><div class="icon">⌕</div><h3>Jelajahi kategori</h3><p>Temukan produk dari kategori UMKM pilihan.</p></article>
+          <article class="feature"><div class="icon">↗</div><h3>Ke kanal penjualan</h3><p>Pembeli diarahkan ke link marketplace atau WhatsApp seller.</p></article>
+          <article class="feature"><div class="icon">◎</div><h3>Listing dimoderasi</h3><p>Listing baru ditinjau sebelum ditampilkan ke pengunjung.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="kategori">
+      <div class="container">
+        <div class="section-title">
+          <h2>Katalog produk</h2>
+          <p>Pilih kategori, lalu lanjutkan ke kanal penjualan seller.</p>
+        </div>
+        <div class="category-box" aria-label="Filter kategori">
+          <button class="filter-btn active" type="button" data-filter="all">Semua</button>
+          <button class="filter-btn" type="button" data-filter="pakaian">Pakaian</button>
+          <button class="filter-btn" type="button" data-filter="makanan">Makanan</button>
+          <button class="filter-btn" type="button" data-filter="tas">Tas</button>
+          <button class="filter-btn" type="button" data-filter="kosmetik">Kosmetik</button>
+          <button class="filter-btn" type="button" data-filter="kerajinan">Kerajinan</button>
+          <button class="filter-btn" type="button" data-filter="buku">Buku</button>
+        </div>
+        <div class="products" id="productGrid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="section" id="daftar">
+      <div class="container">
+        <div class="cta">
+          <div>
+            <h3>Promosikan produkmu di sini.</h3>
+            <p>Daftar sebagai seller dan hubungkan listing ke kanal jualanmu.</p>
+          </div>
+          <a href="register.html" class="btn btn-primary">Daftar Seller</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">© <span id="year"></span> PromosiKita</div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

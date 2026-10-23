@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daftar Seller PromosiKita</title>
+  <meta name="theme-color" content="#87304e" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container nav">
+      <a class="brand" href="index.html">PromosiKita</a>
+      <nav class="nav-links" id="navUser"></nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-panel">
+      <h1>Daftar sebagai seller</h1>
+      <p>Mulai promosikan produk UMKM Anda dan terhubung ke calon pembeli.</p>
+
+      <form id="registerForm" class="auth-form">
+        <div class="form-grid">
+          <div class="field">
+            <label for="name">Nama pemilik</label>
+            <input id="name" type="text" placeholder="Nama lengkap" required />
+          </div>
+          <div class="field">
+            <label for="storeName">Nama toko</label>
+            <input id="storeName" type="text" placeholder="Nama toko" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" placeholder="contoh@email.com" required />
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" placeholder="Buat password" required />
+        </div>
+
+        <button class="btn btn-primary" type="submit">Daftar sekarang</button>
+
+        <div class="form-note">
+          Sudah punya akun? <a href="login.html">Masuk di sini</a>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">© <span id="year"></span> PromosiKita</div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

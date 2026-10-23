@@ -1,0 +1,10 @@
+{
+  "name": "PromosiKita",
+  "short_name": "PromosiKita",
+  "description": "Platform promosi UMKM untuk mencari produk dan mengarahkan pembeli ke kanal penjual asli.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fff7fa",
+  "theme_color": "#87304e",
+  "orientation": "portrait-primary"
+}

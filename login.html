@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login PromosiKita</title>
+  <meta name="theme-color" content="#87304e" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container nav">
+      <a class="brand" href="index.html">PromosiKita</a>
+      <nav class="nav-links" id="navUser"></nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-panel">
+      <h1>Masuk ke akun</h1>
+      <p>Login sebagai seller atau admin untuk mengelola listing.</p>
+
+      <form id="loginForm" class="auth-form">
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" placeholder="nama@email.com" required />
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" placeholder="Masukkan password" required />
+        </div>
+
+        <button class="btn btn-primary" type="submit">Masuk</button>
+
+        <div class="form-note">
+          Belum punya akun? <a href="register.html">Daftar sebagai seller</a>
+        </div>
+
+        <div class="form-note">
+          Demo admin: admin@promosikita.id / admin123<br />
+          Demo seller: seller@demo.com / seller123
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">© <span id="year"></span> PromosiKita</div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
