@@ -1,18 +1,24 @@
 <?php
 require_once __DIR__ . '/functions.php';
-require_login();
+require_role(['admin', 'seller']);
 
 $user = current_user();
+$isAdmin = $user['role'] === 'admin';
 $conn = db_connect();
-$store = get_user_store((int) $user['id']);
-
-if (!$store) {
-    redirect('dashboard.php');
-}
+$store = $isAdmin ? null : get_user_store((int) $user['id']);
 
 $id = (int) ($_GET['id'] ?? 0);
-$stmt = $conn->prepare('SELECT * FROM listings WHERE id = ? AND store_id = ? LIMIT 1');
-$stmt->bind_param('ii', $id, $store['id']);
+if ($isAdmin) {
+    $stmt = $conn->prepare('SELECT * FROM listings WHERE id = ? LIMIT 1');
+    $stmt->bind_param('i', $id);
+} else {
+    if (!$store) {
+        redirect('dashboard.php');
+    }
+
+    $stmt = $conn->prepare('SELECT * FROM listings WHERE id = ? AND store_id = ? LIMIT 1');
+    $stmt->bind_param('ii', $id, $store['id']);
+}
 $stmt->execute();
 $listing = $stmt->get_result()->fetch_assoc();
 
@@ -21,15 +27,16 @@ if (!$listing) {
 }
 
 $categories = get_category_options();
+$allowedStatuses = ['draft', 'pending', 'approved', 'rejected', 'inactive', 'archived'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title = trim($_POST['title'] ?? '');
     $description = trim($_POST['description'] ?? '');
     $price = (float) ($_POST['price'] ?? 0);
     $categoryId = (int) ($_POST['category_id'] ?? 0);
-    $status = $_POST['status'] ?? 'pending';
+    $status = $isAdmin ? ($_POST['status'] ?? $listing['status']) : 'pending';
 
-    if ($title === '' || $description === '' || $categoryId <= 0 || $price <= 0) {
+    if ($title === '' || $description === '' || $categoryId <= 0 || $price <= 0 || !in_array($status, $allowedStatuses, true)) {
         $message = 'Semua field wajib diisi.';
     } else {
         $slug = generate_slug($title);
@@ -47,8 +54,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $counter++;
         } while (true);
 
-        $update = $conn->prepare('UPDATE listings SET title = ?, slug = ?, description = ?, price = ?, category_id = ?, status = ? WHERE id = ? AND store_id = ?');
-        $update->bind_param('sssdssii', $title, $newSlug, $description, $price, $categoryId, $status, $id, $store['id']);
+        if ($isAdmin) {
+            $update = $conn->prepare('UPDATE listings SET title = ?, slug = ?, description = ?, price = ?, category_id = ?, status = ? WHERE id = ?');
+            $update->bind_param('sssdisi', $title, $newSlug, $description, $price, $categoryId, $status, $id);
+        } else {
+            $update = $conn->prepare('UPDATE listings SET title = ?, slug = ?, description = ?, price = ?, category_id = ?, status = ? WHERE id = ? AND store_id = ?');
+            $update->bind_param('sssdisii', $title, $newSlug, $description, $price, $categoryId, $status, $id, $store['id']);
+        }
         $update->execute();
 
         redirect('dashboard.php');
@@ -98,13 +110,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <?php endforeach; ?>
             </select>
 
-            <label>Status</label>
-            <select name="status">
-                <option value="draft" <?php echo ($listing['status'] === 'draft') ? 'selected' : ''; ?>>Draft</option>
-                <option value="pending" <?php echo ($listing['status'] === 'pending') ? 'selected' : ''; ?>>Pending</option>
-                <option value="approved" <?php echo ($listing['status'] === 'approved') ? 'selected' : ''; ?>>Approved</option>
-                <option value="inactive" <?php echo ($listing['status'] === 'inactive') ? 'selected' : ''; ?>>Inactive</option>
-            </select>
+            <?php if ($isAdmin): ?>
+                <label>Status</label>
+                <select name="status">
+                    <?php foreach ($allowedStatuses as $allowedStatus): ?>
+                        <option value="<?php echo e($allowedStatus); ?>" <?php echo $listing['status'] === $allowedStatus ? 'selected' : ''; ?>>
+                            <?php echo e(ucfirst($allowedStatus)); ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            <?php endif; ?>
 
             <button type="submit" style="margin-top: 18px;">Update Produk</button>
         </form>

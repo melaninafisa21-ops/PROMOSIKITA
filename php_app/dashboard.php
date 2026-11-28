@@ -1,26 +1,45 @@
 <?php
 require_once __DIR__ . '/functions.php';
-require_login();
+require_role(['admin', 'seller']);
 
 $user = current_user();
 $conn = db_connect();
-$store = get_user_store((int) $user['id']);
+$isAdmin = $user['role'] === 'admin';
+$store = $isAdmin ? null : get_user_store((int) $user['id']);
 
-if ($user['role'] === 'admin') {
-    redirect('admin.php');
+if ($isAdmin) {
+    $sql = "SELECT l.*, c.name AS category_name, s.name AS store_name
+        FROM listings l
+        JOIN categories c ON c.id = l.category_id
+        JOIN stores s ON s.id = l.store_id
+        ORDER BY l.created_at DESC";
+    $result = $conn->query($sql);
+    if (!$result) {
+        die('Gagal memuat seluruh listing: ' . e($conn->error));
+    }
+    $listings = $result->fetch_all(MYSQLI_ASSOC);
+} else {
+    if (!$store) {
+        redirect('index.php');
+    }
+
+    $sql = "SELECT l.*, c.name AS category_name, s.name AS store_name
+        FROM listings l
+        JOIN categories c ON c.id = l.category_id
+        JOIN stores s ON s.id = l.store_id
+        WHERE l.store_id = ?
+        ORDER BY l.created_at DESC";
+    $stmt = $conn->prepare($sql);
+    $stmt->bind_param('i', $store['id']);
+    $stmt->execute();
+    $listings = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 }
-
-$sql = "SELECT l.*, c.name AS category_name FROM listings l JOIN categories c ON c.id = l.category_id WHERE l.store_id = ? ORDER BY l.created_at DESC";
-$stmt = $conn->prepare($sql);
-$stmt->bind_param('i', $store['id']);
-$stmt->execute();
-$listings = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Dashboard Seller - PromosiKita</title>
+    <title>Dashboard - PromosiKita</title>
     <style>
         body { font-family: Arial, sans-serif; margin: 0; background: #fff7fa; }
         .container { width: 1100px; max-width: 95%; margin: 0 auto; }
@@ -41,6 +60,9 @@ $listings = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
             <div><strong>PromosiKita</strong> / Dashboard</div>
             <div>
                 <a href="index.php">Beranda</a>
+                <?php if ($isAdmin): ?>
+                    <a href="admin.php">Panel Admin</a>
+                <?php endif; ?>
                 <a href="logout.php">Logout</a>
             </div>
         </div>
@@ -49,19 +71,22 @@ $listings = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
     <div class="container">
         <div class="panel">
             <h2>Selamat datang, <?php echo e($user['name']); ?></h2>
-            <p>Nama Toko: <strong><?php echo e($store['name'] ?? '-'); ?></strong></p>
+            <p><?php echo $isAdmin ? 'Akses:' : 'Nama Toko:'; ?>
+                <strong><?php echo $isAdmin ? 'Seluruh listing' : e($store['name']); ?></strong>
+            </p>
             <a href="create_listing.php" class="btn">+ Tambah Produk</a>
         </div>
 
         <div class="panel">
-            <h3>Daftar Produk Saya</h3>
+            <h3><?php echo $isAdmin ? 'Seluruh Listing' : 'Daftar Produk Saya'; ?></h3>
             <?php if (empty($listings)): ?>
-                <p>Belum ada produk yang Anda tulis. Silakan tambah produk baru.</p>
+                <p><?php echo $isAdmin ? 'Belum ada listing.' : 'Belum ada produk yang Anda tulis. Silakan tambah produk baru.'; ?></p>
             <?php else: ?>
                 <table>
                     <thead>
                         <tr>
                             <th>Judul</th>
+                            <?php if ($isAdmin): ?><th>Toko</th><?php endif; ?>
                             <th>Kategori</th>
                             <th>Harga</th>
                             <th>Status</th>
@@ -72,6 +97,7 @@ $listings = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                         <?php foreach ($listings as $item): ?>
                             <tr>
                                 <td><?php echo e($item['title']); ?></td>
+                                <?php if ($isAdmin): ?><td><?php echo e($item['store_name']); ?></td><?php endif; ?>
                                 <td><?php echo e($item['category_name']); ?></td>
                                 <td><?php echo format_rupiah($item['price']); ?></td>
                                 <td><?php echo e($item['status']); ?></td>

@@ -20,12 +20,19 @@ function require_login()
     }
 }
 
-function require_admin()
+function require_role($roles)
 {
     require_login();
-    if ((current_user()['role'] ?? '') !== 'admin') {
-        redirect('index.php');
+    $role = current_user()['role'] ?? '';
+
+    if (!in_array($role, (array) $roles, true)) {
+        redirect($role === 'admin' ? 'admin.php' : 'index.php');
     }
+}
+
+function require_admin()
+{
+    require_role('admin');
 }
 
 function e($value)

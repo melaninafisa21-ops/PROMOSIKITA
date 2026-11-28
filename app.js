@@ -242,13 +242,20 @@ function renderDashboard() {
   const page = document.getElementById('dashboardPage');
   if (!page) return;
 
-  if (!user || user.role !== 'seller') {
-    page.innerHTML = '<div class="page-panel"><h1>Akses ditolak</h1><p>Silakan login sebagai seller untuk mengakses dashboard.</p><a class="btn btn-primary" href="login.html">Masuk</a></div>';
+  if (!user || !['admin', 'seller'].includes(user.role)) {
+    page.innerHTML = '<div class="page-panel"><h1>Akses ditolak</h1><p>Silakan login sebagai admin atau seller untuk mengakses dashboard.</p><a class="btn btn-primary" href="login.html">Masuk</a></div>';
     return;
   }
 
+  const isAdmin = user.role === 'admin';
   const state = getState();
-  const sellerProducts = state.products.filter(product => product.store === (user.storeName || user.name));
+  const sellerProducts = state.products.filter(product => isAdmin || product.store === (user.storeName || user.name));
+  const profileTitle = document.querySelector('#dashboardPage aside h3');
+  const listingTitle = document.querySelector('#dashboardPage .main-card > h3');
+  const historyTitle = document.querySelector('#dashboardPage .main-card h3[style]');
+  if (profileTitle) profileTitle.textContent = isAdmin ? 'Profil admin' : 'Profil seller';
+  if (listingTitle) listingTitle.textContent = isAdmin ? 'Tambah listing atas nama admin' : 'Tambah listing baru';
+  if (historyTitle) historyTitle.textContent = isAdmin ? 'Seluruh listing' : 'Riwayat listing';
 
   const approved = sellerProducts.filter(product => product.status === 'approved').length;
   const pending = sellerProducts.filter(product => product.status === 'pending').length;
@@ -266,11 +273,12 @@ function renderDashboard() {
   const tableBody = document.getElementById('sellerTableBody');
   if (tableBody) {
     if (!sellerProducts.length) {
-      tableBody.innerHTML = '<tr><td colspan="5" class="empty-state">Belum ada produk yang diposting.</td></tr>';
+      tableBody.innerHTML = '<tr><td colspan="6" class="empty-state">Belum ada produk yang diposting.</td></tr>';
     } else {
       tableBody.innerHTML = sellerProducts.map(product => `
       <tr>
         <td>${product.title}</td>
+        <td>${product.store}</td>
         <td>${product.category}</td>
         <td>${formatPrice(product.price)}</td>
         <td><span class="badge ${product.status}">${product.status}</span></td>
@@ -307,8 +315,9 @@ function renderDashboard() {
         emoji: listingForm.emoji.value || '📦'
       };
 
-      state.products.unshift(payload);
-      saveState(state);
+      const currentState = getState();
+      currentState.products.unshift(payload);
+      saveState(currentState);
       alert('Produk berhasil ditambahkan. Status: menunggu moderasi.');
       listingForm.reset();
       salesLinksEditor.innerHTML = `
@@ -418,7 +427,11 @@ function attachAuthLinks() {
   const currentUser = getCurrentUser();
   if (currentUser) {
     navUser.innerHTML = `
-      <a href="${currentUser.role === 'admin' ? 'admin.html' : 'dashboard.html'}">${currentUser.name}</a>
+      <a href="index.html">Beranda</a>
+      ${currentUser.role === 'admin'
+        ? '<a href="dashboard.html">Dashboard</a><a href="admin.html">Panel Admin</a>'
+        : '<a href="dashboard.html">Dashboard Seller</a>'}
+      <span>${escapeHTML(currentUser.name)}</span>
       <button class="btn btn-secondary logout-btn">Keluar</button>
     `;
 
