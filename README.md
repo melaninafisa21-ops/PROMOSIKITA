@@ -103,6 +103,7 @@ PROMOSIKITA/
 │   └── promosikita_xampp.sql     # Skema dan data awal MySQL
 ├── docs/
 │   ├── Blueprint-PromosiKita.md  # Dokumen blueprint proyek
+│   ├── screenshots/               # Bukti tangkapan layar aplikasi
 │   └── 60225077_MelaniNafisa_Blueprint-PromosiKita_PemWebI-D.docx
 │                                 # Dokumen blueprint dalam format Word
 └── php_app/                      # Implementasi PHP/MySQL terpisah
@@ -116,17 +117,33 @@ PROMOSIKITA/
 
 **URL aplikasi:** [PROMOSIKITA di Vercel](https://promosikita-948t.vercel.app/)
 
-Versi front-end berbasis HTML, CSS, dan JavaScript dapat diakses langsung melalui tautan GitHub Pages di atas. Tidak diperlukan instalasi atau server lokal untuk mencoba aplikasi.
+Versi front-end berbasis HTML, CSS, dan JavaScript dapat diakses langsung melalui tautan Vercel di atas. Tidak diperlukan instalasi atau server lokal untuk mencoba aplikasi.
 
 ## Screenshot
 
-Tambahkan gambar tangkapan layar ke folder `docs/screenshots/`, lalu perbarui contoh berikut sesuai nama berkas yang tersedia:
+### Beranda
 
-```markdown
-![Beranda PROMOSIKITA](docs/screenshots/beranda.png)
-![Dashboard Seller PROMOSIKITA](docs/screenshots/dashboard-seller.png)
-![Panel Admin PROMOSIKITA](docs/screenshots/panel-admin.png)
-```
+![Beranda PROMOSIKITA](docs/screenshots/01-beranda.png)
+
+### Katalog Produk
+
+![Katalog produk PROMOSIKITA](docs/screenshots/02-katalog.png)
+
+### Registrasi Seller
+
+![Registrasi seller PROMOSIKITA](docs/screenshots/03-daftar-seller.png)
+
+### Panel Admin
+
+![Panel admin moderasi produk](docs/screenshots/04-panel-admin.png)
+
+### Dashboard Admin
+
+![Dashboard admin PROMOSIKITA](docs/screenshots/05-dashboard-admin.png)
+
+### Dashboard Seller
+
+![Dashboard seller PROMOSIKITA](docs/screenshots/06-dashboard-seller.png)
 
 ## Batasan Versi Demo
 
