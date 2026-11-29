@@ -91,9 +91,9 @@ PROMOSIKITA/
 
 ## Deployment
 
-**URL aplikasi:** [Tambahkan tautan deployment di sini](#)
+**URL aplikasi:** [PROMOSIKITA di GitHub Pages](https://melaninafisa21-ops.github.io/PROMOSIKITA/)
 
-Ganti tautan di atas dengan URL publik setelah aplikasi dideploy. Untuk versi front-end statis, unggah berkas HTML, CSS, JavaScript, manifest, dan service worker ke layanan hosting statis yang mendukung HTTPS.
+Versi front-end berbasis HTML, CSS, dan JavaScript dapat diakses langsung melalui tautan GitHub Pages di atas. Tidak diperlukan instalasi atau server lokal untuk mencoba aplikasi.
 
 ## Screenshot
 
