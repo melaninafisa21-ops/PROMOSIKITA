@@ -80,6 +80,10 @@ Folder `php_app/` berisi implementasi terpisah yang menggunakan PHP dan MySQL/Ma
 
 Jika perlu menyiapkan database secara manual, impor `database/promosikita_xampp.sql` ke MySQL/MariaDB, lalu sesuaikan konfigurasi koneksi pada `php_app/config.php`. Jalur PHP ini memerlukan PHP serta MySQL/MariaDB aktif.
 
+Akun admin PHP:
+- Email: `admin@promosikita.com`
+- Password: `admin123`
+
 ## Struktur Folder
 
 ```text

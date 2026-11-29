@@ -6,6 +6,16 @@ $id = (int) ($_GET['id'] ?? 0);
 $redirect = $_GET['redirect'] ?? '';
 
 if ($id > 0) {
+    $listingStmt = $conn->prepare("SELECT id FROM listings WHERE id = ? AND status = 'approved' LIMIT 1");
+    $listingStmt->bind_param('i', $id);
+    $listingStmt->execute();
+    $approvedListing = $listingStmt->get_result()->fetch_assoc();
+
+    if (!$approvedListing) {
+        header('Location: index.php');
+        exit;
+    }
+
     $update = $conn->prepare('UPDATE listings SET click_count = click_count + 1 WHERE id = ?');
     $update->bind_param('i', $id);
     $update->execute();

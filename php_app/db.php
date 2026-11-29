@@ -34,5 +34,6 @@ function generate_slug($text)
 {
     $text = strtolower(trim($text));
     $text = preg_replace('/[^a-z0-9]+/', '-', $text);
-    return trim($text, '-');
+    $slug = trim($text, '-');
+    return $slug !== '' ? $slug : 'promosikita';
 }

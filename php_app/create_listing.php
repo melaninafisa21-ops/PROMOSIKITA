@@ -30,6 +30,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $imageUrl = trim($_POST['image_url'] ?? '');
     $externalUrl = trim($_POST['external_url'] ?? '');
     $platform = trim($_POST['platform'] ?? 'whatsapp');
+    $allowedPlatforms = ['whatsapp', 'shopee', 'tokopedia', 'tiktok', 'other'];
+
+    if (!in_array($platform, $allowedPlatforms, true)) {
+        $platform = 'other';
+    }
+    if ($externalUrl !== '' && !filter_var($externalUrl, FILTER_VALIDATE_URL)) {
+        $message = 'URL jualan tidak valid.';
+    }
+    if ($imageUrl !== '' && !filter_var($imageUrl, FILTER_VALIDATE_URL)) {
+        $message = 'URL gambar tidak valid.';
+    }
 
     if ($isAdmin) {
         $validStoreIds = array_map('intval', array_column($stores, 'id'));
@@ -38,9 +49,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    if ($title === '' || $description === '' || $categoryId <= 0 || $price <= 0 || $selectedStoreId <= 0) {
+    if ($title === '' || $description === '' || $categoryId <= 0 || $price <= 0 || $selectedStoreId <= 0 || $externalUrl === '') {
         $message = 'Pilih toko yang valid dan lengkapi judul, deskripsi, kategori, serta harga.';
-    } else {
+    } elseif ($message === '') {
         $slugBase = generate_slug($title);
         $slug = $slugBase;
         $count = 1;

@@ -56,7 +56,7 @@ for /l %%i in (1,1,30) do (
 exit /b 1
 
 :prepare_database
-"%MYSQL_BIN%\mysql.exe" -h 127.0.0.1 -u root -N -e "SHOW DATABASES LIKE 'promosikita';" | findstr /x /c:"promosikita" >nul
+"%MYSQL_BIN%\mysql.exe" -h 127.0.0.1 -u root -N -e "SELECT 1 FROM information_schema.tables WHERE table_schema='promosikita' AND table_name='users';" | findstr /x /c:"1" >nul
 if not errorlevel 1 exit /b 0
 echo Mengimpor database PromosiKita...
 "%MYSQL_BIN%\mysql.exe" -h 127.0.0.1 -u root < "%~dp0database\promosikita_xampp.sql"

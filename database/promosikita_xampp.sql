@@ -230,4 +230,4 @@ INSERT INTO categories (parent_id, name, slug, description, sort_order) VALUES
 (@buku_id, 'Novel', 'novel', 'Buku cerita dan novel', 1);
 
 INSERT INTO users (name, email, phone, password_hash, role, is_verified) VALUES
-('Admin PromosiKita', 'admin@promosikita.com', '081234567890', '$2y$10$hWg8Ih9tXv0F9Zb2w4A0mOQmWk3gZ6g9uSJA9sR2YJYbJu7s7C2K6', 'admin', 1);
+('Admin PromosiKita', 'admin@promosikita.com', '081234567890', '$2y$10$0e.yk8slnTc1AtBEiMbLeuidUkOtpIdgYDnwiiws/DrjlDRQCGute', 'admin', 1);

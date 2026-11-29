@@ -17,6 +17,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($name === '' || $email === '' || $password === '') {
         $error = 'Nama, email, dan password wajib diisi.';
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $error = 'Format email tidak valid.';
+    } elseif (strlen($password) < 6) {
+        $error = 'Password minimal 6 karakter.';
     } elseif ($password !== $confirm) {
         $error = 'Konfirmasi password tidak cocok.';
     } else {
@@ -57,10 +61,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $description = 'Toko resmi ' . $name;
                 $storeStmt = $conn->prepare('INSERT INTO stores (user_id, name, slug, description, whatsapp_number, is_active) VALUES (?, ?, ?, ?, ?, 1)');
                 $storeStmt->bind_param('issss', $userId, $storeName, $slug, $description, $phone);
-                $storeStmt->execute();
-
-                $success = 'Pendaftaran berhasil. Silakan login.';
-                header('refresh:2;url=login.php');
+                if ($storeStmt->execute()) {
+                    $success = 'Pendaftaran berhasil. Silakan login.';
+                    header('refresh:2;url=login.php');
+                } else {
+                    $error = 'Pendaftaran berhasil dibuat, tetapi toko gagal disiapkan. Hubungi administrator.';
+                }
             } else {
                 $error = 'Gagal menyimpan data. Coba lagi.';
             }
