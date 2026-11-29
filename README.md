@@ -10,7 +10,7 @@ Aplikasi web ini dibuat untuk memenuhi tugas UTS Pemrograman Website. Aplikasi b
 
 ## Link Deployment (Live Demo)
 Aplikasi dapat diakses secara langsung melalui link berikut:
-**[Klik di sini untuk membuka PROMOSIKITA](https://melaninafisa21-ops.github.io/PROMOSIKITA/)**
+**[Klik di sini untuk membuka PROMOSIKITA](https://promosikita-948t.vercel.app/)**
 
 ## Cara Menjalankan di Lokal
 1. Download repository ini (Code -> Download ZIP) atau lakukan `git clone`.
@@ -114,7 +114,7 @@ PROMOSIKITA/
 
 ## Deployment
 
-**URL aplikasi:** [PROMOSIKITA di GitHub Pages](https://melaninafisa21-ops.github.io/PROMOSIKITA/)
+**URL aplikasi:** [PROMOSIKITA di Vercel](https://promosikita-948t.vercel.app/)
 
 Versi front-end berbasis HTML, CSS, dan JavaScript dapat diakses langsung melalui tautan GitHub Pages di atas. Tidak diperlukan instalasi atau server lokal untuk mencoba aplikasi.
 
