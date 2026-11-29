@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # PROMOSIKITA - Aplikasi Promosi
 
 Aplikasi web ini dibuat untuk memenuhi tugas UTS Pemrograman Website. Aplikasi berjalan menggunakan HTML, CSS, dan JavaScript murni (Front-End).
@@ -17,7 +16,7 @@ Aplikasi dapat diakses secara langsung melalui link berikut:
 1. Download repository ini (Code -> Download ZIP) atau lakukan `git clone`.
 2. Buka folder proyek.
 3. Klik dua kali pada file `index.html` untuk membukanya di browser.
-=======
+
 # PROMOSIKITA
 
 **Etalase digital untuk membantu usaha mikro, kecil, dan menengah (UMKM) mempromosikan produknya.**
@@ -130,4 +129,3 @@ Tambahkan gambar tangkapan layar ke folder `docs/screenshots/`, lalu perbarui co
 - Autentikasi dan data front-end disimpan di `localStorage`; mekanisme ini hanya untuk demonstrasi, bukan autentikasi atau penyimpanan aman untuk produksi.
 - Transaksi tidak diproses di PromosiKita. Pengunjung melanjutkan pembelian melalui kanal penjualan eksternal milik seller.
 - Implementasi PHP/MySQL merupakan jalur aplikasi terpisah dari front-end statis.
->>>>>>> 97dccfb370ace0f0c662f7c6dd98dd5bed8133ff
