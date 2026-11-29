@@ -1,17 +1,27 @@
 <?php
 require_once __DIR__ . '/functions.php';
-require_login();
+require_role(['admin', 'seller']);
 
 $user = current_user();
 $conn = db_connect();
-$store = get_user_store((int) $user['id']);
+$isAdmin = $user['role'] === 'admin';
+$store = $isAdmin ? null : get_user_store((int) $user['id']);
+$stores = [];
+if ($isAdmin) {
+    $storeResult = $conn->query('SELECT id, name FROM stores WHERE is_active = 1 ORDER BY name');
+    if (!$storeResult) {
+        die('Gagal memuat daftar toko admin: ' . e($conn->error));
+    }
+    $stores = $storeResult->fetch_all(MYSQLI_ASSOC);
+}
 $categories = get_category_options();
 
-if (!$store) {
-    die('Toko belum tersedia. Silakan daftar kembali.');
+if (!$isAdmin && !$store) {
+    redirect('dashboard.php');
 }
 
 $message = '';
+$selectedStoreId = $isAdmin ? (int) ($_POST['store_id'] ?? 0) : (int) $store['id'];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title = trim($_POST['title'] ?? '');
     $description = trim($_POST['description'] ?? '');
@@ -21,8 +31,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $externalUrl = trim($_POST['external_url'] ?? '');
     $platform = trim($_POST['platform'] ?? 'whatsapp');
 
-    if ($title === '' || $description === '' || $categoryId <= 0 || $price <= 0) {
-        $message = 'Judul, deskripsi, kategori, dan harga harus diisi.';
+    if ($isAdmin) {
+        $validStoreIds = array_map('intval', array_column($stores, 'id'));
+        if (!in_array($selectedStoreId, $validStoreIds, true)) {
+            $selectedStoreId = 0;
+        }
+    }
+
+    if ($title === '' || $description === '' || $categoryId <= 0 || $price <= 0 || $selectedStoreId <= 0) {
+        $message = 'Pilih toko yang valid dan lengkapi judul, deskripsi, kategori, serta harga.';
     } else {
         $slugBase = generate_slug($title);
         $slug = $slugBase;
@@ -40,7 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $stmt = $conn->prepare('INSERT INTO listings (store_id, category_id, title, slug, description, price, status, created_at) VALUES (?, ?, ?, ?, ?, ?, "pending", NOW())');
-        $stmt->bind_param('iisssd', $store['id'], $categoryId, $title, $slug, $description, $price);
+        $stmt->bind_param('iisssd', $selectedStoreId, $categoryId, $title, $slug, $description, $price);
 
         if ($stmt->execute()) {
             $listingId = $conn->insert_id;
@@ -93,6 +110,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php endif; ?>
 
         <form method="POST">
+            <?php if ($isAdmin): ?>
+                <label>Seller / Toko</label>
+                <select name="store_id" required>
+                    <option value="">Pilih toko</option>
+                    <?php foreach ($stores as $sellerStore): ?>
+                        <option value="<?php echo (int) $sellerStore['id']; ?>" <?php echo $selectedStoreId === (int) $sellerStore['id'] ? 'selected' : ''; ?>>
+                            <?php echo e($sellerStore['name']); ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            <?php endif; ?>
+
             <label>Judul Produk</label>
             <input type="text" name="title" required>
 
