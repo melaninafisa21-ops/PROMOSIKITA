@@ -2,11 +2,11 @@
 
 **Etalase digital untuk membantu usaha mikro, kecil, dan menengah (UMKM) mempromosikan produknya.**
 
-Aplikasi web untuk tugas UTS Pemrograman Website. PromosiKita mempertemukan calon pembeli dengan produk UMKM melalui katalog berbasis kategori. Pengunjung melihat produk lalu melanjutkan ke kanal penjualan seller, seperti WhatsApp atau marketplace. Aplikasi utama dibangun dengan HTML, CSS, dan JavaScript murni tanpa framework.
+Aplikasi web untuk tugas UTS Pemrograman Website yang mempertemukan calon pembeli dengan produk UMKM. Backend utama memakai PHP dan MySQL/MariaDB; pengunjung dapat menjelajahi katalog dan melanjutkan ke kanal penjualan seller seperti WhatsApp atau marketplace. Versi HTML, CSS, dan JavaScript yang di-host di Vercel adalah demo statis yang terpisah.
 
-**Live Demo:** [promosikita-948t.vercel.app](https://promosikita-948t.vercel.app/)
+**Backend utama:** PHP + MySQL/MariaDB di folder `php_app/`.
 
-> **Catatan implementasi:** Versi front-end menyimpan data demo pada `localStorage` browser. Repositori ini juga menyertakan implementasi PHP/MySQL terpisah di folder `php_app/`.
+**Demo statis:** [promosikita-948t.vercel.app](https://promosikita-948t.vercel.app/). Versi HTML/CSS/JavaScript ini hanya demo; akun dan data tersimpan di `localStorage` browser dan tidak terhubung ke backend PHP atau database.
 ## Fitur
 
 - **Beranda dan katalog produk** — menampilkan listing yang telah disetujui serta menyediakan filter kategori.
@@ -14,7 +14,8 @@ Aplikasi web untuk tugas UTS Pemrograman Website. PromosiKita mempertemukan calo
 - **Dashboard seller** — menambahkan listing produk, mencantumkan satu atau beberapa tautan penjualan, serta melihat status dan jumlah klik listing.
 - **Panel admin** — meninjau dan memoderasi listing yang diajukan seller.
 - **Tautan ke kanal penjualan** — mengarahkan pengunjung ke tautan WhatsApp atau marketplace seller.
-- **Penyimpanan data lokal** — versi front-end menggunakan `localStorage` untuk menyimpan data demo pada browser.
+- **Demo front-end statis** — versi HTML/CSS/JavaScript di Vercel menggunakan `localStorage` untuk data demo pada browser.
+- **Backend aplikasi utama** — versi PHP/MySQL menyimpan akun, listing, moderasi, dan hitungan klik di database.
 - **Dukungan PWA dasar** — dilengkapi web app manifest dan service worker untuk cache aset serta akses offline dasar.
 - **Tampilan responsif** — antarmuka dirancang untuk digunakan pada berbagai ukuran layar.
 
@@ -24,7 +25,8 @@ Aplikasi web untuk tugas UTS Pemrograman Website. PromosiKita mempertemukan calo
 - CSS3
 - JavaScript murni (Vanilla JavaScript)
 - `localStorage` dan Web App Manifest / Service Worker
-- **Opsional:** PHP dan MySQL/MariaDB untuk implementasi pada folder `php_app/`
+- PHP dan MySQL/MariaDB untuk backend aplikasi utama pada folder `php_app/`
+- HTML, CSS, dan JavaScript murni untuk demo statis Vercel
 
 ## Menjalankan Versi Front-End di Localhost
 
@@ -47,24 +49,25 @@ python -m http.server 5500
 
 Kemudian buka [http://localhost:5500](http://localhost:5500) di browser. Hentikan server dengan menekan `Ctrl+C` pada terminal.
 
-### Akun Demo Front-End
+### Akun Demo
+
+Akun admin berikut sama untuk demo front-end dan backend PHP/MySQL:
 
 | Peran | Email | Kata sandi |
 |---|---|---|
 | Admin | `admin@promosikita.id` | `admin123` |
-| Seller | `seller@demo.com` | `seller123` |
 
-Data versi demo tersimpan di browser yang digunakan. Data dapat berbeda antarbrowser atau perangkat dan bukan penyimpanan akun yang aman untuk penggunaan produksi.
+Pada demo statis Vercel tersedia juga akun seller `seller@demo.com` dengan kata sandi `seller123`. Akun ini hanya ada di data demo browser; seller backend PHP/MySQL harus mendaftar melalui aplikasi.
 
-## Menjalankan Implementasi PHP/MySQL (Opsional)
+Data demo statis tersimpan di browser yang digunakan, dapat berbeda antarbrowser atau perangkat, dan bukan penyimpanan akun yang aman untuk penggunaan produksi.
 
-Folder `php_app/` berisi implementasi terpisah yang menggunakan PHP dan MySQL/MariaDB. Pada Windows dengan XAMPP, jalankan `JALANKAN-PROMOSIKITA.bat` untuk menyiapkan database dan memulai server lokal. Skrip tersebut mengasumsikan XAMPP berada di `C:\xampp`.
+## Menjalankan Backend PHP/MySQL
+
+Folder `php_app/` berisi backend aplikasi utama yang menggunakan PHP dan MySQL/MariaDB. Pada Windows dengan XAMPP, jalankan `JALANKAN-PROMOSIKITA.bat` untuk menyiapkan database dan memulai server lokal. Skrip tersebut mengasumsikan XAMPP berada di `C:\xampp`.
 
 Jika perlu menyiapkan database secara manual, impor `database/promosikita_xampp.sql` ke MySQL/MariaDB, lalu sesuaikan konfigurasi koneksi pada `php_app/config.php`. Jalur PHP ini memerlukan PHP serta MySQL/MariaDB aktif.
 
-Akun admin PHP:
-- Email: `admin@promosikita.com`
-- Password: `admin123`
+Backend PHP/MySQL memakai akun admin di tabel di atas; password seed disimpan sebagai hash. Seller dapat membuat akun melalui `register.php`. Demo statis dapat dibuka di [Vercel](https://promosikita-948t.vercel.app/), tetapi datanya tidak dibagikan dengan backend.
 
 ## Struktur Folder
 
@@ -97,9 +100,9 @@ PROMOSIKITA/
 
 ## Deployment
 
-**URL aplikasi:** [PROMOSIKITA di Vercel](https://promosikita-948t.vercel.app/)
+**URL demo statis:** [PROMOSIKITA di Vercel](https://promosikita-948t.vercel.app/)
 
-Versi front-end berbasis HTML, CSS, dan JavaScript dapat diakses langsung melalui tautan Vercel di atas. Tidak diperlukan instalasi atau server lokal untuk mencoba aplikasi.
+Vercel menyajikan demo front-end berbasis HTML, CSS, dan JavaScript. Backend PHP/MySQL utama berjalan terpisah dan tidak di-host oleh deployment statis ini.
 
 ## Screenshot
 
@@ -129,9 +132,9 @@ Versi front-end berbasis HTML, CSS, dan JavaScript dapat diakses langsung melalu
 
 ## Batasan Versi Demo
 
-- Autentikasi dan data front-end disimpan di `localStorage`; mekanisme ini hanya untuk demonstrasi, bukan autentikasi atau penyimpanan aman untuk produksi.
+- Autentikasi dan data demo front-end disimpan di `localStorage`; mekanisme ini hanya untuk demonstrasi, bukan autentikasi atau penyimpanan aman untuk produksi.
 - Transaksi tidak diproses di PromosiKita. Pengunjung melanjutkan pembelian melalui kanal penjualan eksternal milik seller.
-- Implementasi PHP/MySQL merupakan jalur aplikasi terpisah dari front-end statis.
+- Demo front-end statis Vercel tidak terhubung ke backend PHP/MySQL utama.
 
 ## Identitas
 - Nama: Melani Nafisa
