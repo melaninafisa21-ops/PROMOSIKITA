@@ -166,13 +166,16 @@ function renderHomeProducts() {
   });
 
   if (!visible.length) {
-    container.innerHTML = '<div class="empty-state"><strong>Belum ada produk</strong><br>Belum ditemukan produk yang sesuai pencarian atau kategori.</div>';
+    container.innerHTML = '<div class="empty-state" role="status" aria-live="polite"><strong>Belum ada produk</strong><br>Belum ditemukan produk yang sesuai pencarian atau kategori.</div>';
     return;
   }
 
   container.innerHTML = visible.map(product => `
     <article class="product" data-category="${escapeHTML(product.category)}">
-      <div class="product-image">${escapeHTML(product.emoji)}</div>
+      <div class="product-image">
+        ${product.imageUrl ? `<img src="${escapeHTML(product.imageUrl)}" alt="Gambar ${escapeHTML(product.title)}" onerror="this.hidden=true;this.nextElementSibling.hidden=false">` : ''}
+        <span class="product-image-fallback" ${product.imageUrl ? 'hidden' : ''} role="img" aria-label="Gambar ${escapeHTML(product.title)}">${escapeHTML(product.emoji || '📦')}</span>
+      </div>
       <div class="product-body">
         <span class="tag">${escapeHTML(product.category)}</span>
         <h3>${escapeHTML(product.title)}</h3>
@@ -360,7 +363,7 @@ function renderDashboard() {
   const tableBody = document.getElementById('sellerTableBody');
   if (tableBody) {
     if (!sellerProducts.length) {
-      tableBody.innerHTML = '<tr><td colspan="7" class="empty-state">Belum ada produk.</td></tr>';
+      tableBody.innerHTML = '<tr><td colspan="7" class="empty-state" role="status" aria-live="polite">Belum ada produk.</td></tr>';
     } else {
       tableBody.innerHTML = sellerProducts.map(product => `
       <tr>
@@ -478,15 +481,17 @@ function renderDashboard() {
       cancelEditButton.hidden = true;
       salesLinksEditor.innerHTML = `
         <div class="sales-link-row">
-          <select name="platform" aria-label="Platform penjualan">
+          <label class="sr-only" for="platform-0">Platform penjualan 1</label>
+          <select id="platform-0" name="platform">
             <option value="Shopee">Shopee</option>
             <option value="Tokopedia">Tokopedia</option>
             <option value="Lazada">Lazada</option>
             <option value="WhatsApp">WhatsApp</option>
             <option value="Lainnya">Lainnya</option>
           </select>
-          <input name="url" type="text" inputmode="url" placeholder="https://tautan-toko-anda atau wa.me/..." required aria-describedby="salesLinksError" />
-          <span class="field-error" data-error-for="url"></span>
+          <label class="sr-only" for="url-0">Link penjualan 1</label>
+          <input id="url-0" name="url" type="text" inputmode="url" placeholder="https://tautan-toko-anda atau wa.me/..." required aria-describedby="urlError0 salesLinksError" />
+          <span class="field-error" id="urlError0" data-error-for="url" aria-live="polite"></span>
         </div>
       `;
       renderDashboard();
@@ -504,9 +509,14 @@ function renderDashboard() {
 
       const row = document.createElement('div');
       row.className = 'sales-link-row';
+      const fieldId = `sales-link-${Date.now()}-${salesLinksEditor.children.length}`;
+      const platformLabel = document.createElement('label');
+      platformLabel.className = 'sr-only';
+      platformLabel.htmlFor = `${fieldId}-platform`;
+      platformLabel.textContent = `Platform penjualan ${salesLinksEditor.children.length + 1}`;
       const platformSelect = document.createElement('select');
       platformSelect.name = 'platform';
-      platformSelect.setAttribute('aria-label', 'Platform penjualan');
+      platformSelect.id = `${fieldId}-platform`;
       platformSelect.innerHTML = `
         <option value="Shopee">Shopee</option>
         <option value="Tokopedia">Tokopedia</option>
@@ -518,18 +528,25 @@ function renderDashboard() {
       urlInput.name = 'url';
       urlInput.type = 'text';
       urlInput.inputMode = 'url';
+      urlInput.id = `${fieldId}-url`;
       urlInput.placeholder = 'https://tautan-toko-anda atau wa.me/...';
       urlInput.required = true;
-      urlInput.setAttribute('aria-describedby', 'salesLinksError');
+      const urlLabel = document.createElement('label');
+      urlLabel.className = 'sr-only';
+      urlLabel.htmlFor = urlInput.id;
+      urlLabel.textContent = `Link penjualan ${salesLinksEditor.children.length + 1}`;
+      urlInput.setAttribute('aria-describedby', `${fieldId}-error salesLinksError`);
       const urlError = document.createElement('span');
       urlError.className = 'field-error';
       urlError.dataset.errorFor = 'url';
+      urlError.id = `${fieldId}-error`;
+      urlError.setAttribute('aria-live', 'polite');
       const removeButton = document.createElement('button');
       removeButton.className = 'btn btn-danger remove-sales-link';
       removeButton.type = 'button';
       removeButton.setAttribute('aria-label', 'Hapus link');
       removeButton.textContent = 'Hapus';
-      row.append(platformSelect, urlInput, urlError, removeButton);
+      row.append(platformLabel, platformSelect, urlLabel, urlInput, urlError, removeButton);
       salesLinksEditor.append(row);
       setFieldError(listingForm, 'links', '');
     });
@@ -552,15 +569,17 @@ function renderDashboard() {
       setFormMessage(listingForm, '', '');
       salesLinksEditor.innerHTML = `
         <div class="sales-link-row">
-          <select name="platform" aria-label="Platform penjualan">
+          <label class="sr-only" for="platform-0">Platform penjualan 1</label>
+          <select id="platform-0" name="platform">
             <option value="Shopee">Shopee</option>
             <option value="Tokopedia">Tokopedia</option>
             <option value="Lazada">Lazada</option>
             <option value="WhatsApp">WhatsApp</option>
             <option value="Lainnya">Lainnya</option>
           </select>
-          <input name="url" type="text" inputmode="url" placeholder="https://tautan-toko-anda atau wa.me/..." required aria-describedby="salesLinksError" />
-          <span class="field-error" data-error-for="url"></span>
+          <label class="sr-only" for="url-0">Link penjualan 1</label>
+          <input id="url-0" name="url" type="text" inputmode="url" placeholder="https://tautan-toko-anda atau wa.me/..." required aria-describedby="urlError0 salesLinksError" />
+          <span class="field-error" id="urlError0" data-error-for="url" aria-live="polite"></span>
         </div>
       `;
       submitButton.textContent = 'Posting listing';
@@ -595,16 +614,18 @@ function renderDashboard() {
       const productLinks = getProductLinks(product);
       salesLinksEditor.innerHTML = productLinks.map((link, index) => `
         <div class="sales-link-row">
-          <select name="platform" aria-label="Platform penjualan">
+          <label class="sr-only" for="platform-${index}">Platform penjualan ${index + 1}</label>
+          <select id="platform-${index}" name="platform">
             <option value="Shopee" ${link.platform === 'Shopee' ? 'selected' : ''}>Shopee</option>
             <option value="Tokopedia" ${link.platform === 'Tokopedia' ? 'selected' : ''}>Tokopedia</option>
             <option value="Lazada" ${link.platform === 'Lazada' ? 'selected' : ''}>Lazada</option>
             <option value="WhatsApp" ${link.platform === 'WhatsApp' ? 'selected' : ''}>WhatsApp</option>
             <option value="Lainnya" ${link.platform === 'Lainnya' ? 'selected' : ''}>Lainnya</option>
           </select>
-          <input name="url" type="text" inputmode="url" value="${escapeHTML(link.url)}" required aria-describedby="salesLinksError" />
-          <span class="field-error" data-error-for="url"></span>
-          ${index ? '<button class="btn btn-danger remove-sales-link" type="button" aria-label="Hapus link">Hapus</button>' : ''}
+          <label class="sr-only" for="url-${index}">Link penjualan ${index + 1}</label>
+          <input id="url-${index}" name="url" type="text" inputmode="url" value="${escapeHTML(link.url)}" required aria-describedby="urlError${index} salesLinksError" />
+          <span class="field-error" id="urlError${index}" data-error-for="url" aria-live="polite"></span>
+          ${index ? '<button class="btn btn-danger remove-sales-link" type="button">Hapus</button>' : ''}
         </div>
       `).join('');
       submitButton.textContent = 'Simpan perubahan';
@@ -638,7 +659,7 @@ function renderAdminPanel() {
   if (!tableBody) return;
 
   if (!state.products.length) {
-    tableBody.innerHTML = '<tr><td colspan="6" class="empty-state">Belum ada produk.</td></tr>';
+    tableBody.innerHTML = '<tr><td colspan="6" class="empty-state" role="status" aria-live="polite">Belum ada produk.</td></tr>';
     return;
   }
 

@@ -20,7 +20,7 @@
     <section class="page-panel">
       <h1>Panel admin</h1>
       <p>Panel khusus admin untuk meninjau dan memoderasi seluruh listing.</p>
-      <p id="adminMessage" class="form-message" role="status" hidden></p>
+      <p id="adminMessage" class="form-message" role="status" aria-live="polite" hidden></p>
 
       <div class="table-wrap">
         <table class="data-table">
@@ -35,7 +35,7 @@
             </tr>
           </thead>
           <tbody id="adminTableBody">
-            <tr><td colspan="6" class="empty-state">Memuat...</td></tr>
+            <tr><td colspan="6" class="empty-state" role="status" aria-live="polite">Memuat...</td></tr>
           </tbody>
         </table>
       </div>

@@ -47,12 +47,12 @@
       <h3>Tambah listing baru</h3>
 
       <form id="listingForm" class="listing-form" novalidate>
-        <p id="listingMessage" class="form-message" role="status" hidden></p>
+        <p id="listingMessage" class="form-message" role="status" aria-live="polite" hidden></p>
         <div class="form-grid">
           <div class="field">
             <label for="title">Judul produk</label>
             <input id="title" name="title" type="text" placeholder="Contoh: Tas Wanita Aesthetic" required aria-describedby="titleError" />
-            <span class="field-error" id="titleError" data-error-for="title"></span>
+            <span class="field-error" id="titleError" data-error-for="title" aria-live="polite"></span>
           </div>
           <div class="field">
             <label for="category">Kategori</label>
@@ -64,7 +64,7 @@
               <option value="Kerajinan">Kerajinan</option>
               <option value="Buku">Buku</option>
             </select>
-            <span class="field-error" id="categoryError" data-error-for="category"></span>
+            <span class="field-error" id="categoryError" data-error-for="category" aria-live="polite"></span>
           </div>
         </div>
 
@@ -72,34 +72,36 @@
           <div class="field">
             <label for="price">Harga</label>
             <input id="price" name="price" type="number" min="1000" step="1" placeholder="150000" required aria-describedby="priceError" />
-            <span class="field-error" id="priceError" data-error-for="price"></span>
+            <span class="field-error" id="priceError" data-error-for="price" aria-live="polite"></span>
           </div>
           <div class="field">
             <label for="emoji">Emoji produk</label>
             <input id="emoji" name="emoji" type="text" value="📦" maxlength="2" required aria-describedby="emojiError" />
-            <span class="field-error" id="emojiError" data-error-for="emoji"></span>
+            <span class="field-error" id="emojiError" data-error-for="emoji" aria-live="polite"></span>
           </div>
         </div>
 
-        <div class="field">
-          <label>Link penjualan</label>
+        <fieldset class="sales-link-group">
+          <legend>Link penjualan (1–5)</legend>
           <div id="salesLinks" class="sales-links-editor">
             <div class="sales-link-row">
-              <select name="platform" aria-label="Platform penjualan">
+              <label class="sr-only" for="platform-0">Platform penjualan 1</label>
+              <select id="platform-0" name="platform">
                 <option value="Shopee">Shopee</option>
                 <option value="Tokopedia">Tokopedia</option>
                 <option value="Lazada">Lazada</option>
                 <option value="WhatsApp">WhatsApp</option>
                 <option value="Lainnya">Lainnya</option>
               </select>
-              <input name="url" type="text" inputmode="url" placeholder="https://tautan-toko-anda atau wa.me/..." required aria-describedby="salesLinksError" />
-              <span class="field-error" data-error-for="url"></span>
+              <label class="sr-only" for="url-0">Link penjualan 1</label>
+              <input id="url-0" name="url" type="text" inputmode="url" placeholder="https://tautan-toko-anda atau wa.me/..." required aria-describedby="urlError0 salesLinksError" />
+              <span class="field-error" id="urlError0" data-error-for="url" aria-live="polite"></span>
             </div>
           </div>
-          <span class="field-error" id="salesLinksError" data-error-for="links"></span>
+          <span class="field-error" id="salesLinksError" data-error-for="links" aria-live="polite"></span>
           <button class="btn btn-outline" id="addSalesLink" type="button">+ Tambah link marketplace</button>
           <span class="form-note">Gunakan URL http://, https://, atau wa.me. Maksimal 5 link per produk.</span>
-        </div>
+        </fieldset>
 
         <button class="btn btn-primary" id="listingSubmitButton" type="submit">Posting listing</button>
         <button class="btn btn-outline" id="cancelListingEdit" type="button" hidden>Batal edit</button>
@@ -121,7 +123,7 @@
           </thead>
           <tbody id="sellerTableBody">
             <tr>
-              <td colspan="6" class="empty-state">Memuat...</td>
+              <td colspan="7" class="empty-state">Memuat...</td>
             </tr>
           </tbody>
         </table>
