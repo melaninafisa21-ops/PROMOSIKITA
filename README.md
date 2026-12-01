@@ -74,10 +74,10 @@ Buka [http://localhost:5500](http://localhost:5500). Hentikan server dengan `Ctr
 
 Akun berikut hanya untuk uji coba versi front-end:
 
-| Peran | Email | Kata sandi |
-|---|---|---|
-| Admin | `admin@promosikita.id` | `admin123` |
-| Seller | `seller@demo.com` | `seller123` |
+| Peran  | Email                  | Kata sandi  |
+| ------ | ---------------------- | ----------- |
+| Admin  | `admin@promosikita.id` | `admin123`  |
+| Seller | `seller@demo.com`      | `seller123` |
 
 Database PHP/MySQL menyertakan akun admin `admin@promosikita.id` dengan kata sandi awal `admin123`. Seller pada backend PHP membuat akun melalui halaman registrasi; akun PHP dan demo front-end tidak berbagi data.
 
