@@ -230,4 +230,5 @@ INSERT INTO categories (parent_id, name, slug, description, sort_order) VALUES
 (@buku_id, 'Novel', 'novel', 'Buku cerita dan novel', 1);
 
 INSERT INTO users (name, email, phone, password_hash, role, is_verified) VALUES
-('Admin PromosiKita', 'admin@promosikita.com', '081234567890', '$2y$10$0e.yk8slnTc1AtBEiMbLeuidUkOtpIdgYDnwiiws/DrjlDRQCGute', 'admin', 1);
+-- Password hash generated with password_hash('admin123', PASSWORD_DEFAULT).
+('Admin PromosiKita', 'admin@promosikita.id', '081234567890', '$2y$10$0e.yk8slnTc1AtBEiMbLeuidUkOtpIdgYDnwiiws/DrjlDRQCGute', 'admin', 1);
