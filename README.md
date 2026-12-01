@@ -1,16 +1,12 @@
-# PROMOSIKITA - Aplikasi Promosi
-## Link Deployment (Live Demo)
-Aplikasi dapat diakses secara langsung melalui link berikut:
-**[Klik di sini untuk membuka PROMOSIKITA](https://promosikita-948t.vercel.app/)**
-
 # PROMOSIKITA
 
 **Etalase digital untuk membantu usaha mikro, kecil, dan menengah (UMKM) mempromosikan produknya.**
 
-PromosiKita adalah aplikasi web yang mempertemukan calon pembeli dengan produk UMKM melalui katalog berbasis kategori. Pengunjung dapat melihat produk dan melanjutkan ke kanal penjualan milik seller, seperti WhatsApp atau marketplace. Aplikasi utama dibangun menggunakan HTML, CSS, dan JavaScript murni tanpa framework.
+Aplikasi web untuk tugas UTS Pemrograman Website. PromosiKita mempertemukan calon pembeli dengan produk UMKM melalui katalog berbasis kategori. Pengunjung melihat produk lalu melanjutkan ke kanal penjualan seller, seperti WhatsApp atau marketplace. Aplikasi utama dibangun dengan HTML, CSS, dan JavaScript murni tanpa framework.
+
+**Live Demo:** [promosikita-948t.vercel.app](https://promosikita-948t.vercel.app/)
 
 > **Catatan implementasi:** Versi front-end menyimpan data demo pada `localStorage` browser. Repositori ini juga menyertakan implementasi PHP/MySQL terpisah di folder `php_app/`.
-
 ## Fitur
 
 - **Beranda dan katalog produk** — menampilkan listing yang telah disetujui serta menyediakan filter kategori.
@@ -136,3 +132,8 @@ Versi front-end berbasis HTML, CSS, dan JavaScript dapat diakses langsung melalu
 - Autentikasi dan data front-end disimpan di `localStorage`; mekanisme ini hanya untuk demonstrasi, bukan autentikasi atau penyimpanan aman untuk produksi.
 - Transaksi tidak diproses di PromosiKita. Pengunjung melanjutkan pembelian melalui kanal penjualan eksternal milik seller.
 - Implementasi PHP/MySQL merupakan jalur aplikasi terpisah dari front-end statis.
+
+## Identitas
+- Nama: Melani Nafisa
+- NIM: 60225077
+- Mata Kuliah: Pemrograman Website - D
