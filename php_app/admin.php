@@ -19,8 +19,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $logStmt = $conn->prepare('INSERT INTO moderation_logs (listing_id, admin_id, action, note, created_at) VALUES (?, ?, ?, ?, NOW())');
         $logStmt->bind_param('iiss', $listingId, $user['id'], $action, $note);
         $logStmt->execute();
+        set_flash('success', 'Moderasi listing berhasil disimpan.');
     }
 }
+
+$flash = take_flash();
 
 $query = $conn->query('SELECT l.*, c.name AS category_name, s.name AS store_name
     FROM listings l
@@ -56,6 +59,9 @@ $items = $query->fetch_all(MYSQLI_ASSOC);
             <a href="index.php">Beranda</a> | <a href="dashboard.php">Dashboard</a> | <a href="logout.php">Logout</a>
         </div>
         <h2>Moderasi Produk</h2>
+        <?php if ($flash): ?>
+            <p><?php echo e($flash['message']); ?></p>
+        <?php endif; ?>
         <table>
             <thead>
                 <tr>
@@ -68,6 +74,9 @@ $items = $query->fetch_all(MYSQLI_ASSOC);
                 </tr>
             </thead>
             <tbody>
+                <?php if (!$items): ?>
+                    <tr><td colspan="6">Belum ada produk.</td></tr>
+                <?php endif; ?>
                 <?php foreach ($items as $item): ?>
                     <tr>
                         <td><?php echo e($item['title']); ?></td>

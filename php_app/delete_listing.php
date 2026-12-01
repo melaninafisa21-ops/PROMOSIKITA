@@ -18,6 +18,7 @@ if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
 $conn = db_connect();
 $id = (int) ($_POST['listing_id'] ?? 0);
 if ($id <= 0) {
+    set_flash('error', 'Listing tidak valid.');
     redirect('dashboard.php');
 }
 
@@ -27,12 +28,15 @@ if ($user['role'] === 'admin') {
 } else {
     $store = get_user_store((int) $user['id']);
     if (!$store) {
+        set_flash('error', 'Anda tidak memiliki izin untuk menghapus listing ini.');
         redirect('dashboard.php');
     }
 
     $stmt = $conn->prepare('DELETE FROM listings WHERE id = ? AND store_id = ?');
     $stmt->bind_param('ii', $id, $store['id']);
 }
-$stmt->execute();
-
+$deleted = $stmt->execute() && $stmt->affected_rows > 0;
+set_flash($deleted ? 'success' : 'error', $deleted
+    ? 'Listing berhasil dihapus.'
+    : 'Listing tidak ditemukan atau Anda tidak memiliki izin untuk menghapusnya.');
 redirect('dashboard.php');

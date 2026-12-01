@@ -13,6 +13,7 @@ if ($isAdmin) {
     $stmt->bind_param('i', $id);
 } else {
     if (!$store) {
+            set_flash('error', 'Anda tidak memiliki izin untuk mengubah listing ini.');
         redirect('dashboard.php');
     }
 
@@ -23,22 +24,74 @@ $stmt->execute();
 $listing = $stmt->get_result()->fetch_assoc();
 
 if (!$listing) {
+    set_flash('error', 'Listing tidak ditemukan atau Anda tidak memiliki izin untuk mengubahnya.');
     redirect('dashboard.php');
 }
 
 $categories = get_category_options();
 $allowedStatuses = ['draft', 'pending', 'approved', 'rejected', 'inactive', 'archived'];
+$imageStmt = $conn->prepare('SELECT image_url FROM listing_images WHERE listing_id = ? ORDER BY is_primary DESC, id ASC LIMIT 1');
+$imageStmt->bind_param('i', $id);
+$imageStmt->execute();
+$existingImage = $imageStmt->get_result()->fetch_assoc();
+$existingImageUrl = $existingImage['image_url'] ?? '';
+$linkStmt = $conn->prepare('SELECT platform, url FROM listing_links WHERE listing_id = ? ORDER BY is_primary DESC, id ASC');
+$linkStmt->bind_param('i', $id);
+$linkStmt->execute();
+$existingLinks = $linkStmt->get_result()->fetch_all(MYSQLI_ASSOC);
+$errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title = trim($_POST['title'] ?? '');
     $description = trim($_POST['description'] ?? '');
-    $price = (float) ($_POST['price'] ?? 0);
+    $priceValue = trim((string) ($_POST['price'] ?? ''));
+    $price = (int) $priceValue;
     $categoryId = (int) ($_POST['category_id'] ?? 0);
+    $imageUrl = trim($_POST['image_url'] ?? '');
+    $linkUrls = $_POST['link_url'] ?? [];
+    $linkPlatforms = $_POST['link_platform'] ?? [];
     $status = $isAdmin ? ($_POST['status'] ?? $listing['status']) : 'pending';
 
-    if ($title === '' || $description === '' || $categoryId <= 0 || $price <= 0 || !in_array($status, $allowedStatuses, true)) {
-        $message = 'Semua field wajib diisi.';
-    } else {
+    if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
+        $errors['form'] = 'Sesi formulir tidak valid. Muat ulang halaman dan coba lagi.';
+    }
+    if ($title === '') $errors['title'] = 'Judul produk wajib diisi.';
+    if ($description === '') $errors['description'] = 'Deskripsi wajib diisi.';
+    if (!is_valid_price($priceValue)) $errors['price'] = 'Harga harus berupa angka bulat minimal Rp1.000.';
+    if ($categoryId <= 0 || !in_array($categoryId, array_map('intval', array_column($categories, 'id')), true)) {
+        $errors['category_id'] = 'Pilih kategori yang valid.';
+    }
+    if (!in_array($status, $allowedStatuses, true)) {
+        $errors['status'] = 'Status listing tidak valid.';
+    }
+    if ($imageUrl !== '' && (!preg_match('/^https?:\/\//i', $imageUrl) || !normalize_sales_url($imageUrl))) {
+        $errors['image_url'] = 'URL gambar harus menggunakan http:// atau https://.';
+    } elseif ($imageUrl !== '') {
+        $imageUrl = normalize_sales_url($imageUrl);
+    }
+
+    $validLinks = [];
+    $allowedPlatforms = ['whatsapp', 'shopee', 'tokopedia', 'tiktok', 'other'];
+    if (!is_array($linkUrls) || !is_array($linkPlatforms) || count($linkUrls) > 5 || count($linkPlatforms) > 5) {
+        $errors['links'] = 'Maksimal 5 link penjualan.';
+        $linkUrls = [];
+        $linkPlatforms = [];
+    }
+    foreach ($linkUrls as $index => $rawUrl) {
+        $rawUrl = trim((string) $rawUrl);
+        if ($rawUrl === '') continue;
+        $url = normalize_sales_url($rawUrl);
+        if (!$url) {
+            $errors['link_' . $index] = 'URL harus menggunakan http://, https://, atau wa.me yang valid.';
+            continue;
+        }
+        $platform = $linkPlatforms[$index] ?? 'other';
+        if (!in_array($platform, $allowedPlatforms, true)) $platform = 'other';
+        $validLinks[] = ['platform' => $platform, 'url' => $url];
+    }
+    if (!$validLinks) $errors['links'] = 'Tambahkan minimal satu link penjualan yang valid.';
+
+    if (!$errors) {
         $slug = generate_slug($title);
         $newSlug = $slug;
         $counter = 1;
@@ -54,16 +107,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $counter++;
         } while (true);
 
-        if ($isAdmin) {
-            $update = $conn->prepare('UPDATE listings SET title = ?, slug = ?, description = ?, price = ?, category_id = ?, status = ? WHERE id = ?');
-            $update->bind_param('sssdisi', $title, $newSlug, $description, $price, $categoryId, $status, $id);
-        } else {
-            $update = $conn->prepare('UPDATE listings SET title = ?, slug = ?, description = ?, price = ?, category_id = ?, status = ? WHERE id = ? AND store_id = ?');
-            $update->bind_param('sssdisii', $title, $newSlug, $description, $price, $categoryId, $status, $id, $store['id']);
-        }
-        $update->execute();
+        $conn->begin_transaction();
+        try {
+            if ($isAdmin) {
+                $update = $conn->prepare('UPDATE listings SET title = ?, slug = ?, description = ?, price = ?, category_id = ?, status = ? WHERE id = ?');
+                $update->bind_param('sssdisi', $title, $newSlug, $description, $price, $categoryId, $status, $id);
+            } else {
+                $update = $conn->prepare('UPDATE listings SET title = ?, slug = ?, description = ?, price = ?, category_id = ?, status = ? WHERE id = ? AND store_id = ?');
+                $update->bind_param('sssdisii', $title, $newSlug, $description, $price, $categoryId, $status, $id, $store['id']);
+            }
+            if (!$update->execute()) throw new RuntimeException('Listing update failed.');
 
-        redirect('dashboard.php');
+            $deleteLinks = $conn->prepare('DELETE FROM listing_links WHERE listing_id = ?');
+            $deleteLinks->bind_param('i', $id);
+            if (!$deleteLinks->execute()) throw new RuntimeException('Link update failed.');
+            $deleteImages = $conn->prepare('DELETE FROM listing_images WHERE listing_id = ?');
+            $deleteImages->bind_param('i', $id);
+            if (!$deleteImages->execute()) throw new RuntimeException('Image update failed.');
+
+            if ($imageUrl !== '') {
+                $imageUpdate = $conn->prepare('INSERT INTO listing_images (listing_id, image_url, is_primary) VALUES (?, ?, 1)');
+                $imageUpdate->bind_param('is', $id, $imageUrl);
+                if (!$imageUpdate->execute()) throw new RuntimeException('Image save failed.');
+            }
+            foreach ($validLinks as $index => $link) {
+                $label = strtoupper($link['platform']);
+                $primary = $index === 0 ? 1 : 0;
+                $linkUpdate = $conn->prepare('INSERT INTO listing_links (listing_id, platform, label, url, is_primary) VALUES (?, ?, ?, ?, ?)');
+                $linkUpdate->bind_param('isssi', $id, $link['platform'], $label, $link['url'], $primary);
+                if (!$linkUpdate->execute()) throw new RuntimeException('Link save failed.');
+            }
+
+            $conn->commit();
+            set_flash('success', 'Listing berhasil diperbarui.');
+            redirect('dashboard.php');
+        } catch (Throwable $error) {
+            $conn->rollback();
+            $errors['form'] = 'Gagal memperbarui listing. Coba lagi.';
+        }
     }
 }
 ?>
@@ -79,6 +160,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         button { background: #bd416d; color: white; border: none; cursor: pointer; }
         .message { padding: 12px; border-radius: 8px; margin-bottom: 16px; }
         .error { background: #fee4e2; color: #b42318; }
+        .field-error { display: block; color: #b42318; min-height: 1.2em; font-size: 14px; }
         a { color: #bd416d; text-decoration: none; }
     </style>
 </head>
@@ -87,28 +169,57 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div style="margin-bottom: 18px;"><a href="dashboard.php">&larr; Kembali ke Dashboard</a></div>
         <h2>Edit Produk</h2>
 
-        <?php if (!empty($message)): ?>
-            <div class="message error"><?php echo e($message); ?></div>
+        <?php if (!empty($errors['form'])): ?>
+            <div class="message error"><?php echo e($errors['form']); ?></div>
         <?php endif; ?>
 
-        <form method="POST">
+        <form method="POST" novalidate>
+            <input type="hidden" name="csrf_token" value="<?php echo e(csrf_token()); ?>">
             <label>Judul Produk</label>
-            <input type="text" name="title" value="<?php echo e($listing['title']); ?>" required>
+            <input type="text" name="title" value="<?php echo e($_POST['title'] ?? $listing['title']); ?>" required>
+            <span class="field-error"><?php echo e($errors['title'] ?? ''); ?></span>
 
             <label>Deskripsi</label>
-            <textarea name="description" rows="5" required><?php echo e($listing['description']); ?></textarea>
+            <textarea name="description" rows="5" required><?php echo e($_POST['description'] ?? $listing['description']); ?></textarea>
+            <span class="field-error"><?php echo e($errors['description'] ?? ''); ?></span>
 
             <label>Harga</label>
-            <input type="number" name="price" step="100" min="1000" value="<?php echo (float) $listing['price']; ?>" required>
+            <input type="number" name="price" step="1" min="1000" value="<?php echo e($_POST['price'] ?? (string) (int) $listing['price']); ?>" required>
+            <span class="field-error"><?php echo e($errors['price'] ?? ''); ?></span>
 
             <label>Kategori</label>
             <select name="category_id" required>
                 <?php foreach ($categories as $cat): ?>
-                    <option value="<?php echo (int) $cat['id']; ?>" <?php echo ((int) $listing['category_id'] === (int) $cat['id']) ? 'selected' : ''; ?>>
+                    <?php $selectedCategoryId = (int) ($_POST['category_id'] ?? $listing['category_id']); ?>
+                    <option value="<?php echo (int) $cat['id']; ?>" <?php echo ($selectedCategoryId === (int) $cat['id']) ? 'selected' : ''; ?>>
                         <?php echo e($cat['name']); ?>
                     </option>
                 <?php endforeach; ?>
             </select>
+            <span class="field-error"><?php echo e($errors['category_id'] ?? ''); ?></span>
+
+            <label>URL Gambar</label>
+            <input type="url" name="image_url" value="<?php echo e($_POST['image_url'] ?? $existingImageUrl); ?>" placeholder="https://example.com/product.jpg">
+            <span class="field-error"><?php echo e($errors['image_url'] ?? ''); ?></span>
+
+            <label>Link penjualan (1–5)</label>
+            <?php for ($index = 0; $index < 5; $index++): ?>
+                <?php
+                    $savedLink = $existingLinks[$index] ?? [];
+                    $platformValue = is_array($_POST['link_platform'] ?? null)
+                        ? ($_POST['link_platform'][$index] ?? ($savedLink['platform'] ?? 'other'))
+                        : ($savedLink['platform'] ?? 'other');
+                    $urlValues = is_array($_POST['link_url'] ?? null) ? $_POST['link_url'] : [];
+                    $urlValue = $urlValues[$index] ?? ($savedLink['url'] ?? '');
+                ?>
+                <select name="link_platform[]">
+                    <?php foreach (['whatsapp', 'shopee', 'tokopedia', 'tiktok', 'other'] as $platformOption): ?>
+                        <option value="<?php echo e($platformOption); ?>" <?php echo $platformValue === $platformOption ? 'selected' : ''; ?>><?php echo e(ucfirst($platformOption)); ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <input type="text" name="link_url[]" value="<?php echo e($urlValue); ?>" placeholder="https://..., atau wa.me/..." <?php echo $index === 0 ? 'required' : ''; ?>>
+                <span class="field-error"><?php echo e($errors['link_' . $index] ?? ($index === 0 ? ($errors['links'] ?? '') : '')); ?></span>
+            <?php endfor; ?>
 
             <?php if ($isAdmin): ?>
                 <label>Status</label>
@@ -119,6 +230,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </option>
                     <?php endforeach; ?>
                 </select>
+                <span class="field-error"><?php echo e($errors['status'] ?? ''); ?></span>
             <?php endif; ?>
 
             <button type="submit" style="margin-top: 18px;">Update Produk</button>

@@ -51,6 +51,40 @@ function verify_csrf_token($token)
         && hash_equals($_SESSION['csrf_token'], $token);
 }
 
+function set_flash($type, $message)
+{
+    $_SESSION['flash_message'] = ['type' => $type, 'message' => $message];
+}
+
+function take_flash()
+{
+    $message = $_SESSION['flash_message'] ?? null;
+    unset($_SESSION['flash_message']);
+    return $message;
+}
+
+function normalize_sales_url($value)
+{
+    $value = trim((string) $value);
+    if (preg_match('/^wa\.me\//i', $value)) {
+        $value = 'https://' . $value;
+    }
+
+    if (!filter_var($value, FILTER_VALIDATE_URL)) {
+        return null;
+    }
+
+    $scheme = strtolower((string) parse_url($value, PHP_URL_SCHEME));
+    return in_array($scheme, ['http', 'https'], true) ? $value : null;
+}
+
+function is_valid_price($value)
+{
+    return is_scalar($value)
+        && preg_match('/^\d+$/', (string) $value)
+        && (int) $value >= 1000;
+}
+
 function e($value)
 {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');

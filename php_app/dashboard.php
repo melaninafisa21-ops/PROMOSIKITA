@@ -6,6 +6,7 @@ $user = current_user();
 $conn = db_connect();
 $isAdmin = $user['role'] === 'admin';
 $store = $isAdmin ? null : get_user_store((int) $user['id']);
+$flash = take_flash();
 
 if ($isAdmin) {
     $sql = "SELECT l.*, c.name AS category_name, s.name AS store_name
@@ -52,6 +53,11 @@ if ($isAdmin) {
         .btn { display: inline-block; background: #bd416d; color: white; padding: 10px 14px; border-radius: 8px; text-decoration: none; }
         .btn.danger { background: #b42318; }
         .btn.warning { background: #d97706; }
+        .success { padding: 12px; margin-bottom: 16px; border-radius: 8px; background: #ecfdf3; color: #027a48; }
+        .error { padding: 12px; margin-bottom: 16px; border-radius: 8px; background: #fee4e2; color: #b42318; }
+        .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .actions form { margin: 0; }
+        button.btn { border: 0; cursor: pointer; font: inherit; }
     </style>
 </head>
 <body>
@@ -70,6 +76,9 @@ if ($isAdmin) {
 
     <div class="container">
         <div class="panel">
+            <?php if ($flash): ?>
+                <div class="<?php echo e($flash['type'] === 'success' ? 'success' : 'error'); ?>"><?php echo e($flash['message']); ?></div>
+            <?php endif; ?>
             <h2>Selamat datang, <?php echo e($user['name']); ?></h2>
             <p><?php echo $isAdmin ? 'Akses:' : 'Nama Toko:'; ?>
                 <strong><?php echo $isAdmin ? 'Seluruh listing' : e($store['name']); ?></strong>
@@ -101,7 +110,7 @@ if ($isAdmin) {
                                 <td><?php echo e($item['category_name']); ?></td>
                                 <td><?php echo format_rupiah($item['price']); ?></td>
                                 <td><?php echo e($item['status']); ?></td>
-                                <td>
+                                <td class="actions">
                                     <a class="btn warning" href="edit_listing.php?id=<?php echo (int) $item['id']; ?>">Edit</a>
                                     <form method="post" action="delete_listing.php" onsubmit="return confirm('Hapus listing ini?')">
                                         <input type="hidden" name="csrf_token" value="<?php echo e(csrf_token()); ?>">

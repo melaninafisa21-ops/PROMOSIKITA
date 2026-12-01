@@ -5,7 +5,7 @@ if (current_user()) {
     redirect('dashboard.php');
 }
 
-$error = '';
+$errors = [];
 $success = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -15,15 +15,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'] ?? '';
     $confirm = $_POST['confirm_password'] ?? '';
 
-    if ($name === '' || $email === '' || $password === '') {
-        $error = 'Nama, email, dan password wajib diisi.';
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $error = 'Format email tidak valid.';
-    } elseif (strlen($password) < 6) {
-        $error = 'Password minimal 6 karakter.';
-    } elseif ($password !== $confirm) {
-        $error = 'Konfirmasi password tidak cocok.';
-    } else {
+    if ($name === '') {
+        $errors['name'] = 'Nama wajib diisi.';
+    }
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $errors['email'] = 'Masukkan alamat email yang valid.';
+    }
+    if (strlen($password) < 6) {
+        $errors['password'] = 'Password minimal 6 karakter.';
+    }
+    if ($password !== $confirm) {
+        $errors['confirm_password'] = 'Konfirmasi password tidak cocok.';
+    }
+
+    if (!$errors) {
         $conn = db_connect();
         $stmt = $conn->prepare('SELECT id FROM users WHERE email = ? LIMIT 1');
         $stmt->bind_param('s', $email);
@@ -31,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $existing = $stmt->get_result()->fetch_assoc();
 
         if ($existing) {
-            $error = 'Email sudah terdaftar.';
+            $errors['email'] = 'Email sudah terdaftar.';
         } else {
             $passwordHash = password_hash($password, PASSWORD_DEFAULT);
             $stmt = $conn->prepare('INSERT INTO users (name, email, phone, password_hash, role, is_verified) VALUES (?, ?, ?, ?, "seller", 1)');
@@ -65,10 +70,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $success = 'Pendaftaran berhasil. Silakan login.';
                     header('refresh:2;url=login.php');
                 } else {
-                    $error = 'Pendaftaran berhasil dibuat, tetapi toko gagal disiapkan. Hubungi administrator.';
+                    $errors['form'] = 'Pendaftaran berhasil dibuat, tetapi toko gagal disiapkan. Hubungi administrator.';
                 }
             } else {
-                $error = 'Gagal menyimpan data. Coba lagi.';
+                $errors['form'] = 'Gagal menyimpan data. Coba lagi.';
             }
         }
     }
@@ -86,6 +91,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         button { width: 100%; padding: 12px; background: #bd416d; color: white; border: none; border-radius: 10px; cursor: pointer; }
         .error { color: #b42318; background: #fee4e2; padding: 10px; border-radius: 8px; margin-bottom: 12px; }
         .success { color: #027a48; background: #ecfdf3; padding: 10px; border-radius: 8px; margin-bottom: 12px; }
+        .field-error { display: block; color: #b42318; min-height: 1.2em; font-size: 14px; }
         a { color: #bd416d; text-decoration: none; }
     </style>
 </head>
@@ -93,20 +99,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="box">
         <h2>Daftar Seller</h2>
 
-        <?php if ($error): ?>
-            <div class="error"><?php echo e($error); ?></div>
+        <?php if (!empty($errors['form'])): ?>
+            <div class="error"><?php echo e($errors['form']); ?></div>
         <?php endif; ?>
 
         <?php if ($success): ?>
             <div class="success"><?php echo e($success); ?></div>
         <?php endif; ?>
 
-        <form method="POST">
-            <input type="text" name="name" placeholder="Nama lengkap" required>
-            <input type="email" name="email" placeholder="Email" required>
-            <input type="text" name="phone" placeholder="Nomor WhatsApp">
-            <input type="password" name="password" placeholder="Password" required>
-            <input type="password" name="confirm_password" placeholder="Konfirmasi Password" required>
+        <form method="POST" novalidate>
+            <label for="name">Nama lengkap</label>
+            <input id="name" type="text" name="name" placeholder="Nama lengkap" value="<?php echo e($_POST['name'] ?? ''); ?>" required>
+            <span class="field-error"><?php echo e($errors['name'] ?? ''); ?></span>
+            <label for="email">Email</label>
+            <input id="email" type="email" name="email" placeholder="Email" value="<?php echo e($_POST['email'] ?? ''); ?>" required>
+            <span class="field-error"><?php echo e($errors['email'] ?? ''); ?></span>
+            <label for="phone">Nomor WhatsApp</label>
+            <input id="phone" type="text" name="phone" placeholder="Nomor WhatsApp">
+            <label for="password">Password</label>
+            <input id="password" type="password" name="password" placeholder="Password" minlength="6" required>
+            <span class="field-error"><?php echo e($errors['password'] ?? ''); ?></span>
+            <label for="confirm_password">Konfirmasi Password</label>
+            <input id="confirm_password" type="password" name="confirm_password" placeholder="Konfirmasi Password" minlength="6" required>
+            <span class="field-error"><?php echo e($errors['confirm_password'] ?? ''); ?></span>
             <button type="submit">Daftar</button>
         </form>
 

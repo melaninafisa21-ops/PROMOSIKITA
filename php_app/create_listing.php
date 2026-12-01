@@ -20,26 +20,67 @@ if (!$isAdmin && !$store) {
     redirect('dashboard.php');
 }
 
-$message = '';
+$errors = [];
+$success = '';
+$allowedPlatforms = ['whatsapp', 'shopee', 'tokopedia', 'tiktok', 'other'];
 $selectedStoreId = $isAdmin ? (int) ($_POST['store_id'] ?? 0) : (int) $store['id'];
+$linkUrls = [];
+$linkPlatforms = [];
+$categoryId = 0;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title = trim($_POST['title'] ?? '');
     $description = trim($_POST['description'] ?? '');
-    $price = (float) ($_POST['price'] ?? 0);
+    $priceValue = trim((string) ($_POST['price'] ?? ''));
+    $price = (int) $priceValue;
     $categoryId = (int) ($_POST['category_id'] ?? 0);
     $imageUrl = trim($_POST['image_url'] ?? '');
-    $externalUrl = trim($_POST['external_url'] ?? '');
-    $platform = trim($_POST['platform'] ?? 'whatsapp');
-    $allowedPlatforms = ['whatsapp', 'shopee', 'tokopedia', 'tiktok', 'other'];
+    $linkUrls = $_POST['link_url'] ?? [];
+    $linkPlatforms = $_POST['link_platform'] ?? [];
+    if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
+        $errors['form'] = 'Sesi formulir tidak valid. Muat ulang halaman dan coba lagi.';
+    }
+    if ($title === '') {
+        $errors['title'] = 'Judul produk wajib diisi.';
+    }
+    if ($description === '') {
+        $errors['description'] = 'Deskripsi wajib diisi.';
+    }
+    if (!is_valid_price($priceValue)) {
+        $errors['price'] = 'Harga harus berupa angka bulat minimal Rp1.000.';
+    }
+    if ($categoryId <= 0) {
+        $errors['category_id'] = 'Pilih kategori produk.';
+    }
+    if ($imageUrl !== '' && (!preg_match('/^https?:\/\//i', $imageUrl) || !normalize_sales_url($imageUrl))) {
+        $errors['image_url'] = 'URL gambar harus menggunakan http:// atau https://.';
+    } elseif ($imageUrl !== '') {
+        $imageUrl = normalize_sales_url($imageUrl);
+    }
 
-    if (!in_array($platform, $allowedPlatforms, true)) {
-        $platform = 'other';
+    $validLinks = [];
+    if (!is_array($linkUrls) || !is_array($linkPlatforms) || count($linkUrls) > 5 || count($linkPlatforms) > 5) {
+        $errors['links'] = 'Maksimal 5 link penjualan.';
+        $linkUrls = [];
+        $linkPlatforms = [];
     }
-    if ($externalUrl !== '' && !filter_var($externalUrl, FILTER_VALIDATE_URL)) {
-        $message = 'URL jualan tidak valid.';
+    foreach ($linkUrls as $index => $rawUrl) {
+        $rawUrl = trim((string) $rawUrl);
+        if ($rawUrl === '') {
+            continue;
+        }
+        $url = normalize_sales_url($rawUrl);
+        if (!$url) {
+            $errors['link_' . $index] = 'URL harus menggunakan http://, https://, atau wa.me yang valid.';
+            continue;
+        }
+        $platform = $linkPlatforms[$index] ?? 'other';
+        if (!in_array($platform, $allowedPlatforms, true)) {
+            $platform = 'other';
+        }
+        $validLinks[] = ['url' => $url, 'platform' => $platform];
     }
-    if ($imageUrl !== '' && !filter_var($imageUrl, FILTER_VALIDATE_URL)) {
-        $message = 'URL gambar tidak valid.';
+    if (!$validLinks) {
+        $errors['links'] = 'Tambahkan minimal satu link penjualan yang valid.';
     }
 
     if ($isAdmin) {
@@ -49,9 +90,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    if ($title === '' || $description === '' || $categoryId <= 0 || $price <= 0 || $selectedStoreId <= 0 || $externalUrl === '') {
-        $message = 'Pilih toko yang valid dan lengkapi judul, deskripsi, kategori, serta harga.';
-    } elseif ($message === '') {
+    if ($selectedStoreId <= 0) {
+        $errors['store_id'] = 'Pilih toko yang valid.';
+    }
+
+    if (!$errors) {
         $slugBase = generate_slug($title);
         $slug = $slugBase;
         $count = 1;
@@ -70,25 +113,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt = $conn->prepare('INSERT INTO listings (store_id, category_id, title, slug, description, price, status, created_at) VALUES (?, ?, ?, ?, ?, ?, "pending", NOW())');
         $stmt->bind_param('iisssd', $selectedStoreId, $categoryId, $title, $slug, $description, $price);
 
-        if ($stmt->execute()) {
+        $conn->begin_transaction();
+        try {
+            if (!$stmt->execute()) {
+                throw new RuntimeException('Listing insert failed.');
+            }
+
             $listingId = $conn->insert_id;
 
             if ($imageUrl !== '') {
                 $imgStmt = $conn->prepare('INSERT INTO listing_images (listing_id, image_url, is_primary) VALUES (?, ?, 1)');
                 $imgStmt->bind_param('is', $listingId, $imageUrl);
-                $imgStmt->execute();
+                if (!$imgStmt->execute()) {
+                    throw new RuntimeException('Image insert failed.');
+                }
             }
 
-            if ($externalUrl !== '') {
-                $linkStmt = $conn->prepare('INSERT INTO listing_links (listing_id, platform, label, url, is_primary) VALUES (?, ?, ?, ?, 1)');
-                $label = strtoupper($platform);
-                $linkStmt->bind_param('isss', $listingId, $platform, $label, $externalUrl);
-                $linkStmt->execute();
+            foreach ($validLinks as $index => $link) {
+                $primary = $index === 0 ? 1 : 0;
+                $linkStmt = $conn->prepare('INSERT INTO listing_links (listing_id, platform, label, url, is_primary) VALUES (?, ?, ?, ?, ?)');
+                $label = strtoupper($link['platform']);
+                $linkStmt->bind_param('isssi', $listingId, $link['platform'], $label, $link['url'], $primary);
+                if (!$linkStmt->execute()) {
+                    throw new RuntimeException('Link insert failed.');
+                }
             }
 
+            $conn->commit();
+            set_flash('success', 'Listing berhasil ditambahkan dan menunggu moderasi.');
             redirect('dashboard.php');
-        } else {
-            $message = 'Gagal menyimpan produk. Coba lagi.';
+        } catch (Throwable $error) {
+            $conn->rollback();
+            $errors['form'] = 'Gagal menyimpan produk. Coba lagi.';
         }
     }
 }
@@ -105,6 +161,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         button { background: #bd416d; color: white; border: none; cursor: pointer; }
         .message { padding: 12px; border-radius: 8px; margin-bottom: 16px; }
         .error { background: #fee4e2; color: #b42318; }
+        .field-error { display: block; color: #b42318; min-height: 1.2em; font-size: 14px; }
         .top-links { margin-bottom: 18px; }
         a { color: #bd416d; text-decoration: none; }
     </style>
@@ -116,11 +173,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
         <h2>Tambah Produk Baru</h2>
 
-        <?php if ($message): ?>
-            <div class="message error"><?php echo e($message); ?></div>
+        <?php if (!empty($errors['form'])): ?>
+            <div class="message error"><?php echo e($errors['form']); ?></div>
         <?php endif; ?>
 
-        <form method="POST">
+        <form method="POST" novalidate>
+            <input type="hidden" name="csrf_token" value="<?php echo e(csrf_token()); ?>">
             <?php if ($isAdmin): ?>
                 <label>Seller / Toko</label>
                 <select name="store_id" required>
@@ -131,39 +189,48 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </option>
                     <?php endforeach; ?>
                 </select>
+                <span class="field-error"><?php echo e($errors['store_id'] ?? ''); ?></span>
             <?php endif; ?>
 
             <label>Judul Produk</label>
-            <input type="text" name="title" required>
+            <input type="text" name="title" value="<?php echo e($_POST['title'] ?? ''); ?>" required>
+            <span class="field-error"><?php echo e($errors['title'] ?? ''); ?></span>
 
             <label>Deskripsi</label>
-            <textarea name="description" rows="5" required></textarea>
+            <textarea name="description" rows="5" required><?php echo e($_POST['description'] ?? ''); ?></textarea>
+            <span class="field-error"><?php echo e($errors['description'] ?? ''); ?></span>
 
             <label>Harga</label>
-            <input type="number" name="price" step="100" min="1000" required>
+            <input type="number" name="price" step="1" min="1000" value="<?php echo e($_POST['price'] ?? ''); ?>" required>
+            <span class="field-error"><?php echo e($errors['price'] ?? ''); ?></span>
 
             <label>Kategori</label>
             <select name="category_id" required>
                 <option value="">Pilih kategori</option>
                 <?php foreach ($categories as $cat): ?>
-                    <option value="<?php echo (int) $cat['id']; ?>"><?php echo e($cat['name']); ?></option>
+                    <option value="<?php echo (int) $cat['id']; ?>" <?php echo $categoryId === (int) $cat['id'] ? 'selected' : ''; ?>><?php echo e($cat['name']); ?></option>
                 <?php endforeach; ?>
             </select>
+            <span class="field-error"><?php echo e($errors['category_id'] ?? ''); ?></span>
 
             <label>URL Gambar</label>
-            <input type="text" name="image_url" placeholder="https://example.com/product.jpg">
+            <input type="url" name="image_url" value="<?php echo e($_POST['image_url'] ?? ''); ?>" placeholder="https://example.com/product.jpg">
+            <span class="field-error"><?php echo e($errors['image_url'] ?? ''); ?></span>
 
-            <label>Platform Tujuan</label>
-            <select name="platform">
-                <option value="whatsapp">WhatsApp</option>
-                <option value="shopee">Shopee</option>
-                <option value="tokopedia">Tokopedia</option>
-                <option value="tiktok">TikTok</option>
-                <option value="other">Lainnya</option>
-            </select>
-
-            <label>URL Toko / Link Jualan</label>
-            <input type="url" name="external_url" placeholder="https://wa.me/628... atau https://shopee.co.id/..." required>
+            <label>Link penjualan (1–5)</label>
+            <?php for ($index = 0; $index < 5; $index++): ?>
+                <?php
+                    $platformValue = $linkPlatforms[$index] ?? ($index === 0 ? 'whatsapp' : 'other');
+                    $urlValue = is_array($linkUrls) ? ($linkUrls[$index] ?? '') : '';
+                ?>
+                <select name="link_platform[]">
+                    <?php foreach ($allowedPlatforms as $platformOption): ?>
+                        <option value="<?php echo e($platformOption); ?>" <?php echo $platformValue === $platformOption ? 'selected' : ''; ?>><?php echo e(ucfirst($platformOption)); ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <input type="text" name="link_url[]" value="<?php echo e($urlValue); ?>" placeholder="https://..., atau wa.me/... " <?php echo $index === 0 ? 'required' : ''; ?>>
+                <span class="field-error"><?php echo e($errors['link_' . $index] ?? ($index === 0 ? ($errors['links'] ?? '') : '')); ?></span>
+            <?php endfor; ?>
 
             <button type="submit" style="margin-top: 18px;">Simpan Produk</button>
         </form>

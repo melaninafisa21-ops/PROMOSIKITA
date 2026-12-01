@@ -6,14 +6,19 @@ if (current_user()) {
     redirect(($loggedUser['role'] ?? 'seller') === 'admin' ? 'admin.php' : 'dashboard.php');
 }
 
-$error = '';
+$errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
 
-    if ($email === '' || $password === '') {
-        $error = 'Email dan password wajib diisi.';
-    } else {
+    if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $errors['email'] = 'Masukkan alamat email yang valid.';
+    }
+    if (strlen($password) < 6) {
+        $errors['password'] = 'Password minimal 6 karakter.';
+    }
+
+    if (!$errors) {
         $conn = db_connect();
         $stmt = $conn->prepare('SELECT * FROM users WHERE email = ? LIMIT 1');
         $stmt->bind_param('s', $email);
@@ -29,11 +34,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'role' => $user['role']
             ];
             $_SESSION['user_id'] = $userId;
-
+            set_flash('success', 'Login berhasil.');
             redirect(($user['role'] ?? 'seller') === 'admin' ? 'admin.php' : 'dashboard.php');
         }
 
-        $error = 'Email atau password salah.';
+        $errors['password'] = 'Email atau password salah.';
     }
 }
 ?>
@@ -47,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .box { width: 420px; background: white; padding: 28px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
         input { width: 100%; padding: 12px; margin: 10px 0; border-radius: 10px; border: 1px solid #ead5dd; box-sizing: border-box; }
         button { width: 100%; padding: 12px; background: #bd416d; color: white; border: none; border-radius: 10px; cursor: pointer; }
-        .error { color: #b42318; background: #fee4e2; padding: 10px; border-radius: 8px; margin-bottom: 12px; }
+        .error { display: block; color: #b42318; min-height: 1.2em; font-size: 14px; }
         a { color: #bd416d; text-decoration: none; }
     </style>
 </head>
@@ -55,13 +60,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="box">
         <h2>Login PromosiKita</h2>
 
-        <?php if ($error): ?>
-            <div class="error"><?php echo e($error); ?></div>
-        <?php endif; ?>
-
-        <form method="POST">
-            <input type="email" name="email" placeholder="Email" required>
-            <input type="password" name="password" placeholder="Password" required>
+        <form method="POST" novalidate>
+            <label for="email">Email</label>
+            <input id="email" type="email" name="email" placeholder="Email" value="<?php echo e($_POST['email'] ?? ''); ?>" required>
+            <span class="error"><?php echo e($errors['email'] ?? ''); ?></span>
+            <label for="password">Password</label>
+            <input id="password" type="password" name="password" placeholder="Password" minlength="6" required>
+            <span class="error"><?php echo e($errors['password'] ?? ''); ?></span>
             <button type="submit">Masuk</button>
         </form>
 
