@@ -21,26 +21,37 @@
       <h1>Daftar sebagai seller</h1>
       <p>Mulai promosikan produk UMKM Anda dan terhubung ke calon pembeli.</p>
 
-      <form id="registerForm" class="auth-form">
+      <form id="registerForm" class="auth-form" novalidate>
+        <p id="registerMessage" class="form-message" role="status" hidden></p>
         <div class="form-grid">
           <div class="field">
             <label for="name">Nama pemilik</label>
-            <input id="name" name="name" type="text" placeholder="Nama lengkap" required />
+            <input id="name" name="name" type="text" placeholder="Nama lengkap" required aria-describedby="nameError" />
+            <span class="field-error" id="nameError" data-error-for="name"></span>
           </div>
           <div class="field">
             <label for="storeName">Nama toko</label>
-            <input id="storeName" name="storeName" type="text" placeholder="Nama toko" required />
+            <input id="storeName" name="storeName" type="text" placeholder="Nama toko" required aria-describedby="storeNameError" />
+            <span class="field-error" id="storeNameError" data-error-for="storeName"></span>
           </div>
         </div>
 
         <div class="field">
           <label for="email">Email</label>
-          <input id="email" name="email" type="email" placeholder="contoh@email.com" required />
+          <input id="email" name="email" type="email" placeholder="contoh@email.com" required aria-describedby="emailError" />
+          <span class="field-error" id="emailError" data-error-for="email"></span>
         </div>
 
         <div class="field">
           <label for="password">Password</label>
-          <input id="password" name="password" type="password" placeholder="Buat password" required />
+          <input id="password" name="password" type="password" placeholder="Buat password" required aria-describedby="passwordError" />
+          <span class="field-error" id="passwordError" data-error-for="password"></span>
+        </div>
+
+        <div class="field">
+          <label for="confirmPassword">Konfirmasi password</label>
+          <input id="confirmPassword" name="confirmPassword" type="password" placeholder="Ulangi password" required aria-describedby="confirmPasswordError" />
+          <span class="field-error" id="confirmPasswordError" data-error-for="confirmPassword"></span>
         </div>
 
         <button class="btn btn-primary" type="submit">Daftar sekarang</button>

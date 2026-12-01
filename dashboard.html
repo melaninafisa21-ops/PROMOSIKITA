@@ -45,15 +45,17 @@
     <section class="main-card">
       <h3>Tambah listing baru</h3>
 
-      <form id="listingForm" class="listing-form">
+      <form id="listingForm" class="listing-form" novalidate>
+        <p id="listingMessage" class="form-message" role="status" hidden></p>
         <div class="form-grid">
           <div class="field">
             <label for="title">Judul produk</label>
-            <input id="title" type="text" placeholder="Contoh: Tas Wanita Aesthetic" required />
+            <input id="title" name="title" type="text" placeholder="Contoh: Tas Wanita Aesthetic" required aria-describedby="titleError" />
+            <span class="field-error" id="titleError" data-error-for="title"></span>
           </div>
           <div class="field">
             <label for="category">Kategori</label>
-            <select id="category" required>
+            <select id="category" name="category" required aria-describedby="categoryError">
               <option value="Pakaian">Pakaian</option>
               <option value="Makanan">Makanan</option>
               <option value="Kosmetik">Kosmetik</option>
@@ -61,17 +63,20 @@
               <option value="Kerajinan">Kerajinan</option>
               <option value="Buku">Buku</option>
             </select>
+            <span class="field-error" id="categoryError" data-error-for="category"></span>
           </div>
         </div>
 
         <div class="form-grid">
           <div class="field">
             <label for="price">Harga</label>
-            <input id="price" type="number" min="1000" placeholder="150000" required />
+            <input id="price" name="price" type="number" min="1000" step="1" placeholder="150000" required aria-describedby="priceError" />
+            <span class="field-error" id="priceError" data-error-for="price"></span>
           </div>
           <div class="field">
             <label for="emoji">Emoji produk</label>
-            <input id="emoji" type="text" value="📦" maxlength="2" required />
+            <input id="emoji" name="emoji" type="text" value="📦" maxlength="2" required aria-describedby="emojiError" />
+            <span class="field-error" id="emojiError" data-error-for="emoji"></span>
           </div>
         </div>
 
@@ -86,14 +91,17 @@
                 <option value="WhatsApp">WhatsApp</option>
                 <option value="Lainnya">Lainnya</option>
               </select>
-              <input name="url" type="url" placeholder="https://tautan-toko-anda" required />
+              <input name="url" type="text" inputmode="url" placeholder="https://tautan-toko-anda atau wa.me/..." required aria-describedby="salesLinksError" />
+              <span class="field-error" data-error-for="url"></span>
             </div>
           </div>
+          <span class="field-error" id="salesLinksError" data-error-for="links"></span>
           <button class="btn btn-outline" id="addSalesLink" type="button">+ Tambah link marketplace</button>
-          <span class="form-note">Gunakan URL lengkap yang diawali https:// atau http://. Setiap produk dapat memiliki beberapa link penjualan.</span>
+          <span class="form-note">Gunakan URL http://, https://, atau wa.me. Maksimal 5 link per produk.</span>
         </div>
 
-        <button class="btn btn-primary" type="submit">Posting listing</button>
+        <button class="btn btn-primary" id="listingSubmitButton" type="submit">Posting listing</button>
+        <button class="btn btn-outline" id="cancelListingEdit" type="button" hidden>Batal edit</button>
       </form>
 
       <h3 style="margin-top: 30px;">Riwayat listing</h3>
@@ -107,6 +115,7 @@
               <th>Harga</th>
               <th>Status</th>
               <th>Klik</th>
+              <th>Aksi</th>
             </tr>
           </thead>
           <tbody id="sellerTableBody">

@@ -21,15 +21,18 @@
       <h1>Masuk ke akun</h1>
       <p>Seller dapat mengelola listing miliknya. Admin memiliki akses ke dashboard dan panel moderasi.</p>
 
-      <form id="loginForm" class="auth-form">
+      <form id="loginForm" class="auth-form" novalidate>
+        <p id="loginMessage" class="form-message" role="status" hidden></p>
         <div class="field">
           <label for="email">Email</label>
-          <input id="email" name="email" type="email" placeholder="nama@email.com" autocomplete="username" required />
+          <input id="email" name="email" type="email" placeholder="nama@email.com" autocomplete="username" required aria-describedby="emailError" />
+          <span class="field-error" id="emailError" data-error-for="email"></span>
         </div>
 
         <div class="field">
           <label for="password">Password</label>
-          <input id="password" name="password" type="password" placeholder="Masukkan password" autocomplete="current-password" required />
+          <input id="password" name="password" type="password" placeholder="Masukkan password" autocomplete="current-password" required aria-describedby="passwordError" />
+          <span class="field-error" id="passwordError" data-error-for="password"></span>
         </div>
 
         <button class="btn btn-primary" type="submit">Masuk</button>

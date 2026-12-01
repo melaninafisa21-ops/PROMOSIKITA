@@ -72,10 +72,42 @@ function escapeHTML(value) {
   })[character]);
 }
 
+function clearFormErrors(form) {
+  form.querySelectorAll('[data-error-for]').forEach((message) => {
+    message.textContent = '';
+  });
+  form.querySelectorAll('[aria-invalid="true"]').forEach((field) => {
+    field.removeAttribute('aria-invalid');
+  });
+}
+
+function setFieldError(form, fieldName, message) {
+  const error = form.querySelector(`[data-error-for="${fieldName}"]`);
+  const field = form.querySelector(`[name="${fieldName}"]`);
+  if (error) error.textContent = message;
+  if (field && message) field.setAttribute('aria-invalid', 'true');
+}
+
+function setFormMessage(form, message, type) {
+  const element = form.querySelector('.form-message');
+  if (!element) return;
+  element.textContent = message;
+  element.className = `form-message ${type || ''}`;
+  element.hidden = !message;
+}
+
+function isValidEmail(value) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
 function validateSalesURL(value) {
   try {
-    const url = new URL(value.trim());
-    return ['http:', 'https:'].includes(url.protocol) ? url.href : null;
+    const trimmed = value.trim();
+    const normalized = /^wa\.me\//i.test(trimmed) ? `https://${trimmed}` : trimmed;
+    const url = new URL(normalized);
+    if (!['http:', 'https:'].includes(url.protocol)) return null;
+    if (/^wa\.me\//i.test(trimmed) && url.hostname.toLowerCase() !== 'wa.me') return null;
+    return url.href;
   } catch (error) {
     return null;
   }
@@ -124,10 +156,18 @@ function renderHomeProducts() {
 
   const state = getState();
   const activeFilter = document.querySelector('.filter-btn.active')?.dataset.filter || 'all';
+  const searchTerm = document.getElementById('productSearch')?.value.trim().toLowerCase() || '';
 
   const visible = state.products.filter((product) => {
-    return product.status === 'approved' && (activeFilter === 'all' || product.category.toLowerCase() === activeFilter.toLowerCase());
+    const matchesCategory = activeFilter === 'all' || product.category.toLowerCase() === activeFilter.toLowerCase();
+    const matchesSearch = !searchTerm || `${product.title} ${product.category}`.toLowerCase().includes(searchTerm);
+    return product.status === 'approved' && matchesCategory && matchesSearch;
   });
+
+  if (!visible.length) {
+    container.innerHTML = '<div class="empty-state"><strong>Belum ada produk</strong><br>Belum ditemukan produk yang sesuai pencarian atau kategori.</div>';
+    return;
+  }
 
   container.innerHTML = visible.map(product => `
     <article class="product" data-category="${escapeHTML(product.category)}">
@@ -172,6 +212,9 @@ function bindFilterButtons() {
       renderHomeProducts();
     });
   });
+
+  const searchInput = document.getElementById('productSearch');
+  if (searchInput) searchInput.addEventListener('input', renderHomeProducts);
 }
 
 function handleLogin() {
@@ -180,18 +223,35 @@ function handleLogin() {
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
+    clearFormErrors(form);
+    setFormMessage(form, '', '');
 
     const email = form.email.value.trim();
     const password = form.password.value;
+    let valid = true;
+    if (!email || !isValidEmail(email)) {
+      setFieldError(form, 'email', 'Masukkan alamat email yang valid.');
+      valid = false;
+    }
+    if (!password) {
+      setFieldError(form, 'password', 'Password wajib diisi.');
+      valid = false;
+    } else if (password.length < 6) {
+      setFieldError(form, 'password', 'Password minimal 6 karakter.');
+      valid = false;
+    }
+    if (!valid) return;
+
     const state = getState();
     const user = state.users.find(item => item.email.toLowerCase() === email.toLowerCase() && item.password === password);
 
     if (!user) {
-      alert('Email atau password salah. Coba lagi.');
+      setFieldError(form, 'password', 'Email atau password salah.');
       return;
     }
 
     setCurrentUser(user);
+    sessionStorage.setItem('promosikita_notice', 'Login berhasil.');
     if (user.role === 'admin') {
       window.location.href = 'admin.html';
       return;
@@ -207,15 +267,41 @@ function handleRegister() {
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
+    clearFormErrors(form);
+    setFormMessage(form, '', '');
 
     const name = form.querySelector('[name="name"]').value.trim();
     const storeName = form.querySelector('[name="storeName"]').value.trim();
     const email = form.querySelector('[name="email"]').value.trim();
     const password = form.querySelector('[name="password"]').value;
+    const confirmPassword = form.querySelector('[name="confirmPassword"]').value;
+    let valid = true;
+    if (!name) {
+      setFieldError(form, 'name', 'Nama pemilik wajib diisi.');
+      valid = false;
+    }
+    if (!storeName) {
+      setFieldError(form, 'storeName', 'Nama toko wajib diisi.');
+      valid = false;
+    }
+    if (!email || !isValidEmail(email)) {
+      setFieldError(form, 'email', 'Masukkan alamat email yang valid.');
+      valid = false;
+    }
+    if (password.length < 6) {
+      setFieldError(form, 'password', 'Password minimal 6 karakter.');
+      valid = false;
+    }
+    if (password !== confirmPassword) {
+      setFieldError(form, 'confirmPassword', 'Konfirmasi password tidak cocok.');
+      valid = false;
+    }
+    if (!valid) return;
+
     const state = getState();
 
     if (state.users.some(user => user.email.toLowerCase() === email.toLowerCase())) {
-      alert('Email sudah terdaftar. Silakan gunakan email lain.');
+      setFieldError(form, 'email', 'Email sudah terdaftar. Gunakan email lain.');
       return;
     }
 
@@ -232,7 +318,7 @@ function handleRegister() {
     state.currentUser = newUser;
     saveState(state);
 
-    alert('Registrasi berhasil. Anda akan masuk ke dashboard seller.');
+    sessionStorage.setItem('promosikita_notice', 'Registrasi berhasil. Selamat datang!');
     window.location.href = 'dashboard.html';
   });
 }
@@ -273,7 +359,7 @@ function renderDashboard() {
   const tableBody = document.getElementById('sellerTableBody');
   if (tableBody) {
     if (!sellerProducts.length) {
-      tableBody.innerHTML = '<tr><td colspan="6" class="empty-state">Belum ada produk yang diposting.</td></tr>';
+      tableBody.innerHTML = '<tr><td colspan="7" class="empty-state">Belum ada produk.</td></tr>';
     } else {
       tableBody.innerHTML = sellerProducts.map(product => `
       <tr>
@@ -283,43 +369,112 @@ function renderDashboard() {
         <td>${formatPrice(product.price)}</td>
         <td><span class="badge ${escapeHTML(product.status)}">${escapeHTML(product.status)}</span></td>
         <td>${escapeHTML(product.clicks || 0)}</td>
+        <td class="action-group">
+          <button class="btn btn-outline listing-edit" type="button" data-id="${escapeHTML(product.id)}">Edit</button>
+          <button class="btn btn-danger listing-delete" type="button" data-id="${escapeHTML(product.id)}">Hapus</button>
+        </td>
       </tr>
       `).join('');
     }
   }
 
   const listingForm = document.getElementById('listingForm');
+  const salesLinksEditor = document.getElementById('salesLinks');
+  const listingMessage = document.getElementById('listingMessage');
+  const submitButton = document.getElementById('listingSubmitButton');
+  const cancelEditButton = document.getElementById('cancelListingEdit');
+  const notice = sessionStorage.getItem('promosikita_notice');
+  if (notice && listingMessage) {
+    setFormMessage(listingForm, notice, 'success');
+    sessionStorage.removeItem('promosikita_notice');
+  }
+
   if (listingForm && !listingForm.dataset.bound) {
     listingForm.dataset.bound = 'true';
     listingForm.addEventListener('submit', (event) => {
       event.preventDefault();
-      const productLinks = [...listingForm.querySelectorAll('.sales-link-row')].map((row) => ({
-        platform: row.querySelector('[name="platform"]').value,
-        url: validateSalesURL(row.querySelector('[name="url"]').value)
-      }));
+      clearFormErrors(listingForm);
+      setFormMessage(listingForm, '', '');
 
-      if (!productLinks.length || productLinks.some(link => !link.url)) {
-        alert('Tambahkan minimal satu link penjualan yang valid dengan awalan http:// atau https://.');
-        return;
+      const title = listingForm.querySelector('[name="title"]').value.trim();
+      const category = listingForm.querySelector('[name="category"]').value;
+      const priceValue = listingForm.querySelector('[name="price"]').value.trim();
+      const price = Number(priceValue);
+      const emoji = listingForm.querySelector('[name="emoji"]').value.trim() || '📦';
+      let valid = true;
+
+      if (!title) {
+        setFieldError(listingForm, 'title', 'Judul produk wajib diisi.');
+        valid = false;
+      }
+      if (!category) {
+        setFieldError(listingForm, 'category', 'Pilih kategori produk.');
+        valid = false;
+      }
+      if (!/^\d+$/.test(priceValue) || !Number.isSafeInteger(price) || price < 1000) {
+        setFieldError(listingForm, 'price', 'Harga harus berupa angka bulat minimal Rp1.000.');
+        valid = false;
       }
 
-      const payload = {
-        id: Date.now(),
-        title: listingForm.title.value.trim(),
-        category: listingForm.category.value,
-        price: Number(listingForm.price.value),
-        store: user.storeName || user.name,
-        status: 'pending',
-        links: productLinks,
-        clicks: 0,
-        emoji: listingForm.emoji.value || '📦'
-      };
+      const linkRows = [...salesLinksEditor.querySelectorAll('.sales-link-row')];
+      const productLinks = [];
+      linkRows.forEach((row) => {
+        const urlInput = row.querySelector('[name="url"]');
+        const url = validateSalesURL(urlInput.value);
+        const error = row.querySelector('[data-error-for="url"]');
+        if (!url) {
+          if (error) error.textContent = 'Masukkan URL http://, https://, atau wa.me yang valid.';
+          urlInput.setAttribute('aria-invalid', 'true');
+          valid = false;
+        } else {
+          if (error) error.textContent = '';
+          urlInput.removeAttribute('aria-invalid');
+          productLinks.push({
+            platform: row.querySelector('[name="platform"]').value,
+            url
+          });
+        }
+      });
+      if (linkRows.length === 0 || linkRows.length > 5 || productLinks.length !== linkRows.length) {
+        setFieldError(listingForm, 'links', 'Tambahkan 1 sampai 5 link penjualan yang valid.');
+        valid = false;
+      }
+      if (!valid) return;
 
       const currentState = getState();
-      currentState.products.unshift(payload);
+      const editingId = Number(listingForm.dataset.editingId || 0);
+      if (editingId) {
+        const product = currentState.products.find(item => item.id === editingId);
+        if (!product || !(user.role === 'admin' || product.store === (user.storeName || user.name))) {
+          setFormMessage(listingForm, 'Anda tidak memiliki izin untuk mengubah listing ini.', 'error');
+          return;
+        }
+        product.title = title;
+        product.category = category;
+        product.price = price;
+        product.emoji = emoji;
+        product.links = productLinks;
+        if (user.role !== 'admin') product.status = 'pending';
+        setFormMessage(listingForm, 'Listing berhasil diperbarui.', 'success');
+      } else {
+        currentState.products.unshift({
+          id: Date.now(),
+          title,
+          category,
+          price,
+          store: user.storeName || user.name,
+          status: 'pending',
+          links: productLinks,
+          clicks: 0,
+          emoji
+        });
+        setFormMessage(listingForm, 'Listing berhasil ditambahkan dan menunggu moderasi.', 'success');
+      }
       saveState(currentState);
-      alert('Produk berhasil ditambahkan. Status: menunggu moderasi.');
+      delete listingForm.dataset.editingId;
       listingForm.reset();
+      submitButton.textContent = 'Posting listing';
+      cancelEditButton.hidden = true;
       salesLinksEditor.innerHTML = `
         <div class="sales-link-row">
           <select name="platform" aria-label="Platform penjualan">
@@ -329,7 +484,8 @@ function renderDashboard() {
             <option value="WhatsApp">WhatsApp</option>
             <option value="Lainnya">Lainnya</option>
           </select>
-          <input name="url" type="url" placeholder="https://tautan-toko-anda" required />
+          <input name="url" type="text" inputmode="url" placeholder="https://tautan-toko-anda atau wa.me/..." required aria-describedby="salesLinksError" />
+          <span class="field-error" data-error-for="url"></span>
         </div>
       `;
       renderDashboard();
@@ -337,34 +493,123 @@ function renderDashboard() {
   }
 
   const addSalesLinkButton = document.getElementById('addSalesLink');
-  const salesLinksEditor = document.getElementById('salesLinks');
   if (addSalesLinkButton && salesLinksEditor && !addSalesLinkButton.dataset.bound) {
     addSalesLinkButton.dataset.bound = 'true';
     addSalesLinkButton.addEventListener('click', () => {
       if (salesLinksEditor.children.length >= 5) {
-        alert('Maksimal 5 link penjualan untuk satu produk.');
+        setFieldError(listingForm, 'links', 'Maksimal 5 link penjualan untuk satu produk.');
         return;
       }
 
       const row = document.createElement('div');
       row.className = 'sales-link-row';
-      row.innerHTML = `
-        <select name="platform" aria-label="Platform penjualan">
-          <option value="Shopee">Shopee</option>
-          <option value="Tokopedia">Tokopedia</option>
-          <option value="Lazada">Lazada</option>
-          <option value="WhatsApp">WhatsApp</option>
-          <option value="Lainnya">Lainnya</option>
-        </select>
-        <input name="url" type="url" placeholder="https://tautan-toko-anda" required />
-        <button class="btn btn-danger remove-sales-link" type="button" aria-label="Hapus link">Hapus</button>
+      const platformSelect = document.createElement('select');
+      platformSelect.name = 'platform';
+      platformSelect.setAttribute('aria-label', 'Platform penjualan');
+      platformSelect.innerHTML = `
+        <option value="Shopee">Shopee</option>
+        <option value="Tokopedia">Tokopedia</option>
+        <option value="Lazada">Lazada</option>
+        <option value="WhatsApp">WhatsApp</option>
+        <option value="Lainnya">Lainnya</option>
       `;
+      const urlInput = document.createElement('input');
+      urlInput.name = 'url';
+      urlInput.type = 'text';
+      urlInput.inputMode = 'url';
+      urlInput.placeholder = 'https://tautan-toko-anda atau wa.me/...';
+      urlInput.required = true;
+      urlInput.setAttribute('aria-describedby', 'salesLinksError');
+      const urlError = document.createElement('span');
+      urlError.className = 'field-error';
+      urlError.dataset.errorFor = 'url';
+      const removeButton = document.createElement('button');
+      removeButton.className = 'btn btn-danger remove-sales-link';
+      removeButton.type = 'button';
+      removeButton.setAttribute('aria-label', 'Hapus link');
+      removeButton.textContent = 'Hapus';
+      row.append(platformSelect, urlInput, urlError, removeButton);
       salesLinksEditor.append(row);
+      setFieldError(listingForm, 'links', '');
     });
 
     salesLinksEditor.addEventListener('click', (event) => {
       const removeButton = event.target.closest('.remove-sales-link');
-      if (removeButton) removeButton.closest('.sales-link-row').remove();
+      if (removeButton) {
+        removeButton.closest('.sales-link-row').remove();
+        if (salesLinksEditor.querySelectorAll('.sales-link-row').length < 5) setFieldError(listingForm, 'links', '');
+      }
+    });
+  }
+
+  if (cancelEditButton && !cancelEditButton.dataset.bound) {
+    cancelEditButton.dataset.bound = 'true';
+    cancelEditButton.addEventListener('click', () => {
+      delete listingForm.dataset.editingId;
+      listingForm.reset();
+      clearFormErrors(listingForm);
+      setFormMessage(listingForm, '', '');
+      salesLinksEditor.innerHTML = `
+        <div class="sales-link-row">
+          <select name="platform" aria-label="Platform penjualan">
+            <option value="Shopee">Shopee</option>
+            <option value="Tokopedia">Tokopedia</option>
+            <option value="Lazada">Lazada</option>
+            <option value="WhatsApp">WhatsApp</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+          <input name="url" type="text" inputmode="url" placeholder="https://tautan-toko-anda atau wa.me/..." required aria-describedby="salesLinksError" />
+          <span class="field-error" data-error-for="url"></span>
+        </div>
+      `;
+      submitButton.textContent = 'Posting listing';
+      cancelEditButton.hidden = true;
+    });
+  }
+
+  if (tableBody && !tableBody.dataset.actionsBound) {
+    tableBody.dataset.actionsBound = 'true';
+    tableBody.addEventListener('click', (event) => {
+      const editButton = event.target.closest('.listing-edit');
+      const deleteButton = event.target.closest('.listing-delete');
+      const productId = Number((editButton || deleteButton)?.dataset.id);
+      const currentState = getState();
+      const product = currentState.products.find(item => item.id === productId);
+      if (!product || !(user.role === 'admin' || product.store === (user.storeName || user.name))) return;
+
+      if (deleteButton) {
+        if (!window.confirm('Hapus listing ini?')) return;
+        currentState.products = currentState.products.filter(item => item.id !== productId);
+        saveState(currentState);
+        sessionStorage.setItem('promosikita_notice', 'Listing berhasil dihapus.');
+        renderDashboard();
+        return;
+      }
+
+      listingForm.dataset.editingId = String(product.id);
+      listingForm.querySelector('[name="title"]').value = product.title;
+      listingForm.querySelector('[name="category"]').value = product.category;
+      listingForm.querySelector('[name="price"]').value = String(product.price);
+      listingForm.querySelector('[name="emoji"]').value = product.emoji || '📦';
+      const productLinks = getProductLinks(product);
+      salesLinksEditor.innerHTML = productLinks.map((link, index) => `
+        <div class="sales-link-row">
+          <select name="platform" aria-label="Platform penjualan">
+            <option value="Shopee" ${link.platform === 'Shopee' ? 'selected' : ''}>Shopee</option>
+            <option value="Tokopedia" ${link.platform === 'Tokopedia' ? 'selected' : ''}>Tokopedia</option>
+            <option value="Lazada" ${link.platform === 'Lazada' ? 'selected' : ''}>Lazada</option>
+            <option value="WhatsApp" ${link.platform === 'WhatsApp' ? 'selected' : ''}>WhatsApp</option>
+            <option value="Lainnya" ${link.platform === 'Lainnya' ? 'selected' : ''}>Lainnya</option>
+          </select>
+          <input name="url" type="text" inputmode="url" value="${escapeHTML(link.url)}" required aria-describedby="salesLinksError" />
+          <span class="field-error" data-error-for="url"></span>
+          ${index ? '<button class="btn btn-danger remove-sales-link" type="button" aria-label="Hapus link">Hapus</button>' : ''}
+        </div>
+      `).join('');
+      submitButton.textContent = 'Simpan perubahan';
+      cancelEditButton.hidden = false;
+      setFormMessage(listingForm, `Mengedit listing: ${product.title}`, 'success');
+      listingForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }
 }
@@ -381,10 +626,18 @@ function renderAdminPanel() {
 
   const state = getState();
   const tableBody = document.getElementById('adminTableBody');
+  const adminMessage = document.getElementById('adminMessage');
+  const notice = sessionStorage.getItem('promosikita_admin_notice');
+  if (notice && adminMessage) {
+    adminMessage.textContent = notice;
+    adminMessage.classList.add('success');
+    adminMessage.hidden = false;
+    sessionStorage.removeItem('promosikita_admin_notice');
+  }
   if (!tableBody) return;
 
   if (!state.products.length) {
-    tableBody.innerHTML = '<tr><td colspan="6" class="empty-state">Belum ada listing.</td></tr>';
+    tableBody.innerHTML = '<tr><td colspan="6" class="empty-state">Belum ada produk.</td></tr>';
     return;
   }
 
@@ -399,6 +652,7 @@ function renderAdminPanel() {
         <div class="action-group">
           <button class="btn btn-success admin-action" data-id="${escapeHTML(product.id)}" data-action="approved">Approve</button>
           <button class="btn btn-danger admin-action" data-id="${escapeHTML(product.id)}" data-action="rejected">Reject</button>
+          <button class="btn btn-danger admin-action" data-id="${escapeHTML(product.id)}" data-action="delete">Hapus</button>
         </div>
       </td>
     </tr>
@@ -413,8 +667,23 @@ function renderAdminPanel() {
 
       if (!product) return;
 
+      if (action === 'delete') {
+        if (!window.confirm('Hapus listing ini?')) return;
+        state.products = state.products.filter(item => item.id !== productId);
+        saveState(state);
+        sessionStorage.setItem('promosikita_admin_notice', 'Listing berhasil dihapus.');
+        renderAdminPanel();
+        return;
+      }
+
       product.status = action;
       saveState(state);
+      if (adminMessage) {
+        adminMessage.textContent = `Listing berhasil ${action === 'approved' ? 'disetujui' : 'ditolak'}.`;
+        adminMessage.classList.remove('error');
+        adminMessage.classList.add('success');
+        adminMessage.hidden = false;
+      }
       renderAdminPanel();
     });
   });

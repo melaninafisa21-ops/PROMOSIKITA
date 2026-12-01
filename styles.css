@@ -49,6 +49,10 @@ select {
   font: inherit;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 .container {
   width: min(1120px, 92%);
   margin: 0 auto;
@@ -278,6 +282,27 @@ select {
   margin-bottom: 28px;
 }
 
+.catalog-search {
+  display: grid;
+  grid-template-columns: minmax(0, 520px);
+  justify-content: center;
+  gap: 8px;
+  margin: 0 auto 22px;
+}
+
+.catalog-search label {
+  font-weight: 700;
+}
+
+.catalog-search input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  border-radius: 12px;
+  background: white;
+  color: var(--text);
+}
+
 .filter-btn {
   border: none;
   background: var(--soft-green);
@@ -467,6 +492,32 @@ select {
   color: var(--text);
 }
 
+.field-error {
+  min-height: 1.2em;
+  color: var(--danger);
+  font-size: 0.88rem;
+}
+
+[aria-invalid="true"] {
+  border-color: var(--danger) !important;
+}
+
+.form-message {
+  padding: 10px 12px;
+  border-radius: 10px;
+  margin: 0;
+}
+
+.form-message.success {
+  color: var(--deep-green);
+  background: var(--soft-green);
+}
+
+.form-message.error {
+  color: #991b1b;
+  background: #fee2e2;
+}
+
 .field input,
 .field select,
 .field textarea {
@@ -582,6 +633,23 @@ select {
 .empty-state {
   color: var(--muted);
   padding: 14px 0;
+}
+
+.products > .empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 40px 16px;
+  background: white;
+  border-radius: 16px;
+}
+
+.sales-links-editor .field-error {
+  grid-column: 1 / -1;
+}
+
+.action-group .btn {
+  padding: 8px 12px;
+  font-size: 0.85rem;
 }
 
 @media (max-width: 900px) {
