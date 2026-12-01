@@ -103,7 +103,11 @@ if ($isAdmin) {
                                 <td><?php echo e($item['status']); ?></td>
                                 <td>
                                     <a class="btn warning" href="edit_listing.php?id=<?php echo (int) $item['id']; ?>">Edit</a>
-                                    <a class="btn danger" href="delete_listing.php?id=<?php echo (int) $item['id']; ?>" onclick="return confirm('Hapus listing ini?')">Hapus</a>
+                                    <form method="post" action="delete_listing.php" onsubmit="return confirm('Hapus listing ini?')">
+                                        <input type="hidden" name="csrf_token" value="<?php echo e(csrf_token()); ?>">
+                                        <input type="hidden" name="listing_id" value="<?php echo (int) $item['id']; ?>">
+                                        <button class="btn danger" type="submit">Hapus</button>
+                                    </form>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
