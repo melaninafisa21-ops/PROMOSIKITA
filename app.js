@@ -1,5 +1,6 @@
 const APP_KEY = 'promosikita_state_v1';
 
+// Keep the demo admin credentials aligned with the PHP/MySQL seed.
 const baseState = {
   users: [
     { id: 1, name: 'Admin PromosiKita', email: 'admin@promosikita.id', password: 'admin123', role: 'admin' },

@@ -86,6 +86,7 @@ $categories = get_category_options();
                 </select>
                 <button type="submit">Cari</button>
             </form>
+            <p class="small">Ini backend utama PHP/MySQL. <a href="https://promosikita-948t.vercel.app/" target="_blank" rel="noopener noreferrer">Coba demo statis di Vercel</a>; data demo tersimpan di browser.</p>
         </div>
     </div>
 
