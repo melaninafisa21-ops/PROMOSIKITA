@@ -1,9 +1,9 @@
-const CACHE_NAME = 'promosikita-v5';
+const CACHE_NAME = 'promosikita-v6';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css',
-  './app.js',
+  './css/styles.css',
+  './js/app.js',
   './login.html',
   './register.html',
   './dashboard.html',

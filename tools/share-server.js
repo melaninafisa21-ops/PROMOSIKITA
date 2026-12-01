@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 
+const publicRoot = path.resolve(__dirname, '..');
 const publicFiles = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/index.html', ['index.html', 'text/html; charset=utf-8']],
@@ -11,8 +12,8 @@ const publicFiles = new Map([
   ['/register.html', ['register.html', 'text/html; charset=utf-8']],
   ['/dashboard.html', ['dashboard.html', 'text/html; charset=utf-8']],
   ['/admin.html', ['admin.html', 'text/html; charset=utf-8']],
-  ['/styles.css', ['styles.css', 'text/css; charset=utf-8']],
-  ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
+  ['/css/styles.css', ['css/styles.css', 'text/css; charset=utf-8']],
+  ['/js/app.js', ['js/app.js', 'text/javascript; charset=utf-8']],
   ['/manifest.webmanifest', ['manifest.webmanifest', 'application/manifest+json']],
   ['/sw.js', ['sw.js', 'text/javascript; charset=utf-8']]
 ]);
@@ -40,7 +41,7 @@ const server = http.createServer((request, response) => {
     return;
   }
 
-  fs.readFile(path.join(__dirname, file[0]), (error, content) => {
+  fs.readFile(path.join(publicRoot, file[0]), (error, content) => {
     if (error) {
       response.writeHead(500);
       response.end('Unable to load page');
