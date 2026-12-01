@@ -46,6 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="id">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Login - PromosiKita</title>
     <style>
         body { font-family: Arial, sans-serif; background: linear-gradient(125deg, #f4c9d8, #f8e3ea 66%, #e4f1e6); display: flex; align-items: center; justify-content: center; min-height: 100vh; }
@@ -55,6 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .error { display: block; color: #b42318; min-height: 1.2em; font-size: 14px; }
         a { color: #bd416d; text-decoration: none; }
     </style>
+    <link rel="stylesheet" href="accessibility.css">
 </head>
 <body>
     <div class="box">
@@ -62,11 +64,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <form method="POST" novalidate>
             <label for="email">Email</label>
-            <input id="email" type="email" name="email" placeholder="Email" value="<?php echo e($_POST['email'] ?? ''); ?>" required>
-            <span class="error"><?php echo e($errors['email'] ?? ''); ?></span>
+            <input id="email" type="email" name="email" placeholder="Email" value="<?php echo e($_POST['email'] ?? ''); ?>" required aria-describedby="email-error">
+            <span id="email-error" class="error" aria-live="polite"><?php echo e($errors['email'] ?? ''); ?></span>
             <label for="password">Password</label>
-            <input id="password" type="password" name="password" placeholder="Password" minlength="6" required>
-            <span class="error"><?php echo e($errors['password'] ?? ''); ?></span>
+            <input id="password" type="password" name="password" placeholder="Password" minlength="6" required aria-describedby="password-error">
+            <span id="password-error" class="error" aria-live="polite"><?php echo e($errors['password'] ?? ''); ?></span>
             <button type="submit">Masuk</button>
         </form>
 

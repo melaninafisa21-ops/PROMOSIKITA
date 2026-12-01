@@ -36,6 +36,7 @@ $items = $query->fetch_all(MYSQLI_ASSOC);
 <html lang="id">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Admin Moderasi - PromosiKita</title>
     <style>
         body { font-family: Arial, sans-serif; margin: 0; background: #fff7fa; }
@@ -52,16 +53,20 @@ $items = $query->fetch_all(MYSQLI_ASSOC);
         .nav { margin-bottom: 20px; }
         a { color: #bd416d; text-decoration: none; }
     </style>
+    <link rel="stylesheet" href="accessibility.css">
 </head>
 <body>
     <div class="container">
-        <div class="nav">
-            <a href="index.php">Beranda</a> | <a href="dashboard.php">Dashboard</a> | <a href="logout.php">Logout</a>
-        </div>
+        <nav class="nav-links admin-navigation" aria-label="Navigasi utama">
+            <a href="index.php">Beranda</a>
+            <a href="dashboard.php">Dashboard</a>
+            <a href="logout.php">Logout</a>
+        </nav>
         <h2>Moderasi Produk</h2>
         <?php if ($flash): ?>
-            <p><?php echo e($flash['message']); ?></p>
+            <p role="status" aria-live="polite"><?php echo e($flash['message']); ?></p>
         <?php endif; ?>
+        <div class="table-scroll">
         <table>
             <thead>
                 <tr>
@@ -75,7 +80,7 @@ $items = $query->fetch_all(MYSQLI_ASSOC);
             </thead>
             <tbody>
                 <?php if (!$items): ?>
-                    <tr><td colspan="6">Belum ada produk.</td></tr>
+                    <tr><td colspan="6" role="status" aria-live="polite">Belum ada produk.</td></tr>
                 <?php endif; ?>
                 <?php foreach ($items as $item): ?>
                     <tr>
@@ -87,11 +92,13 @@ $items = $query->fetch_all(MYSQLI_ASSOC);
                         <td>
                             <form method="POST">
                                 <input type="hidden" name="listing_id" value="<?php echo (int) $item['id']; ?>">
-                                <select name="action">
+                                <label class="sr-only" for="action-<?php echo (int) $item['id']; ?>">Aksi moderasi untuk <?php echo e($item['title']); ?></label>
+                                <select id="action-<?php echo (int) $item['id']; ?>" name="action">
                                     <option value="approved">Approve</option>
                                     <option value="rejected">Reject</option>
                                 </select>
-                                <textarea name="note" rows="2" placeholder="Catatan"></textarea>
+                                <label class="sr-only" for="note-<?php echo (int) $item['id']; ?>">Catatan moderasi untuk <?php echo e($item['title']); ?></label>
+                                <textarea id="note-<?php echo (int) $item['id']; ?>" name="note" rows="2" placeholder="Catatan"></textarea>
                                 <button type="submit">Simpan</button>
                             </form>
                         </td>
@@ -99,6 +106,7 @@ $items = $query->fetch_all(MYSQLI_ASSOC);
                 <?php endforeach; ?>
             </tbody>
         </table>
+        </div>
     </div>
 </body>
 </html>

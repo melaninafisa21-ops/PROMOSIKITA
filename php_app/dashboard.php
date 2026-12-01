@@ -40,6 +40,7 @@ if ($isAdmin) {
 <html lang="id">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Dashboard - PromosiKita</title>
     <style>
         body { font-family: Arial, sans-serif; margin: 0; background: #fff7fa; }
@@ -59,25 +60,26 @@ if ($isAdmin) {
         .actions form { margin: 0; }
         button.btn { border: 0; cursor: pointer; font: inherit; }
     </style>
+    <link rel="stylesheet" href="accessibility.css">
 </head>
 <body>
     <div class="topbar">
         <div class="container nav">
             <div><strong>PromosiKita</strong> / Dashboard</div>
-            <div>
+            <nav aria-label="Navigasi utama">
                 <a href="index.php">Beranda</a>
                 <?php if ($isAdmin): ?>
                     <a href="admin.php">Panel Admin</a>
                 <?php endif; ?>
                 <a href="logout.php">Logout</a>
-            </div>
+            </nav>
         </div>
     </div>
 
     <div class="container">
         <div class="panel">
             <?php if ($flash): ?>
-                <div class="<?php echo e($flash['type'] === 'success' ? 'success' : 'error'); ?>"><?php echo e($flash['message']); ?></div>
+                <div class="<?php echo e($flash['type'] === 'success' ? 'success' : 'error'); ?>" role="status" aria-live="polite"><?php echo e($flash['message']); ?></div>
             <?php endif; ?>
             <h2>Selamat datang, <?php echo e($user['name']); ?></h2>
             <p><?php echo $isAdmin ? 'Akses:' : 'Nama Toko:'; ?>
@@ -89,8 +91,9 @@ if ($isAdmin) {
         <div class="panel">
             <h3><?php echo $isAdmin ? 'Seluruh Listing' : 'Daftar Produk Saya'; ?></h3>
             <?php if (empty($listings)): ?>
-                <p><?php echo $isAdmin ? 'Belum ada listing.' : 'Belum ada produk yang Anda tulis. Silakan tambah produk baru.'; ?></p>
+                <p role="status" aria-live="polite"><?php echo $isAdmin ? 'Belum ada listing.' : 'Belum ada produk yang Anda tulis. Silakan tambah produk baru.'; ?></p>
             <?php else: ?>
+                <div class="table-scroll">
                 <table>
                     <thead>
                         <tr>
@@ -122,6 +125,7 @@ if ($isAdmin) {
                         <?php endforeach; ?>
                     </tbody>
                 </table>
+                </div>
             <?php endif; ?>
         </div>
     </div>

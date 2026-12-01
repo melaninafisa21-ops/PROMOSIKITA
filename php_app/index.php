@@ -28,8 +28,8 @@ $categories = get_category_options();
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PromosiKita</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PromosiKita | Katalog Produk UMKM</title>
     <style>
         body { font-family: Arial, sans-serif; margin: 0; background: #fff7fa; color: #342a2e; }
         a { text-decoration: none; color: inherit; }
@@ -52,6 +52,7 @@ $categories = get_category_options();
         .empty { text-align: center; padding: 48px 16px; background: white; border-radius: 12px; }
         .small { font-size: 14px; color: #58657a; }
     </style>
+    <link rel="stylesheet" href="accessibility.css">
 </head>
 <body>
     <div class="topbar">
@@ -75,8 +76,10 @@ $categories = get_category_options();
             <h1>Temukan produk UMKM pilihan terbaik</h1>
             <p>Etalase promosi produk pelaku UMKM dengan redirect ke kanal jualan asli.</p>
             <form method="GET" class="search-box">
-                <input type="search" name="search" value="<?php echo e($search); ?>" placeholder="Cari berdasarkan judul atau kategori..." style="width: 320px;">
-                <select name="category">
+                <label class="sr-only" for="search">Cari berdasarkan judul atau kategori</label>
+                <input id="search" type="search" name="search" value="<?php echo e($search); ?>" placeholder="Cari berdasarkan judul atau kategori..." style="width: 320px;">
+                <label class="sr-only" for="category">Filter kategori</label>
+                <select id="category" name="category">
                     <option value="0">Semua kategori</option>
                     <?php foreach ($categories as $cat): ?>
                         <option value="<?php echo (int) $cat['id']; ?>" <?php echo ($categoryId === (int) $cat['id']) ? 'selected' : ''; ?>>
@@ -93,14 +96,15 @@ $categories = get_category_options();
     <div class="container">
         <div class="grid">
             <?php if (empty($products)): ?>
-                <div class="empty" style="grid-column: 1 / -1;">
+                <div class="empty" role="status" aria-live="polite" style="grid-column: 1 / -1;">
                     <h3>Belum ada produk</h3>
                     <p><?php echo $search !== '' || $categoryId > 0 ? 'Coba ubah pencarian atau filter kategori.' : 'Produk yang disetujui admin akan muncul di sini.'; ?></p>
                 </div>
             <?php else: ?>
                 <?php foreach ($products as $product): ?>
                     <div class="card">
-                        <img src="https://placehold.co/600x400/edf4ff/123d8c?text=<?php echo urlencode($product['title']); ?>" alt="<?php echo e($product['title']); ?>">
+                        <img src="https://placehold.co/600x400/edf4ff/123d8c?text=<?php echo urlencode($product['title']); ?>" alt="Foto produk <?php echo e($product['title']); ?>" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+                        <div class="image-fallback" role="img" aria-label="Gambar produk <?php echo e($product['title']); ?> tidak tersedia" hidden>Gambar produk tidak tersedia</div>
                         <div class="card-body">
                             <span class="tag"><?php echo e($product['category_name']); ?></span>
                             <h3><?php echo e($product['title']); ?></h3>

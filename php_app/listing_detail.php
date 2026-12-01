@@ -34,6 +34,7 @@ $primaryUrl = $links[0]['url'] ?? 'https://wa.me/6280000000000';
 <html lang="id">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?php echo e($product['title']); ?> - PromosiKita</title>
     <style>
         body { font-family: Arial, sans-serif; margin: 0; background: #fff7fa; }
@@ -46,6 +47,7 @@ $primaryUrl = $links[0]['url'] ?? 'https://wa.me/6280000000000';
         .price { font-size: 30px; font-weight: bold; }
         .link-btn { display: block; padding: 12px 14px; border-radius: 10px; background: #e4f1e6; color: #385a43; margin-top: 10px; text-decoration: none; }
     </style>
+    <link rel="stylesheet" href="accessibility.css">
 </head>
 <body>
     <div class="container">
@@ -54,10 +56,11 @@ $primaryUrl = $links[0]['url'] ?? 'https://wa.me/6280000000000';
         <div class="detail">
             <div class="box">
                 <?php if ($images): ?>
-                    <img class="image" src="<?php echo e($images[0]['image_url']); ?>" alt="<?php echo e($product['title']); ?>">
+                    <img class="image" src="<?php echo e($images[0]['image_url']); ?>" alt="Foto produk <?php echo e($product['title']); ?>" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
                 <?php else: ?>
-                    <img class="image" src="https://placehold.co/800x500/edf4ff/123d8c?text=<?php echo urlencode($product['title']); ?>" alt="<?php echo e($product['title']); ?>">
+                    <img class="image" src="https://placehold.co/800x500/edf4ff/123d8c?text=<?php echo urlencode($product['title']); ?>" alt="Foto produk <?php echo e($product['title']); ?>" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
                 <?php endif; ?>
+                <div class="image-fallback detail-image-fallback" role="img" aria-label="Gambar produk <?php echo e($product['title']); ?> tidak tersedia" hidden>Gambar produk tidak tersedia</div>
             </div>
 
             <div class="box">

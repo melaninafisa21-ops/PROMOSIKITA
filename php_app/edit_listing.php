@@ -152,6 +152,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="id">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Edit Listing - PromosiKita</title>
     <style>
         body { font-family: Arial, sans-serif; background: #fff7fa; margin: 0; }
@@ -163,6 +164,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .field-error { display: block; color: #b42318; min-height: 1.2em; font-size: 14px; }
         a { color: #bd416d; text-decoration: none; }
     </style>
+    <link rel="stylesheet" href="accessibility.css">
 </head>
 <body>
     <div class="container">
@@ -170,25 +172,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <h2>Edit Produk</h2>
 
         <?php if (!empty($errors['form'])): ?>
-            <div class="message error"><?php echo e($errors['form']); ?></div>
+            <div class="message error" role="alert"><?php echo e($errors['form']); ?></div>
         <?php endif; ?>
 
         <form method="POST" novalidate>
             <input type="hidden" name="csrf_token" value="<?php echo e(csrf_token()); ?>">
-            <label>Judul Produk</label>
-            <input type="text" name="title" value="<?php echo e($_POST['title'] ?? $listing['title']); ?>" required>
-            <span class="field-error"><?php echo e($errors['title'] ?? ''); ?></span>
+            <label for="title">Judul Produk</label>
+            <input id="title" type="text" name="title" value="<?php echo e($_POST['title'] ?? $listing['title']); ?>" required aria-describedby="title-error">
+            <span id="title-error" class="field-error" aria-live="polite"><?php echo e($errors['title'] ?? ''); ?></span>
 
-            <label>Deskripsi</label>
-            <textarea name="description" rows="5" required><?php echo e($_POST['description'] ?? $listing['description']); ?></textarea>
-            <span class="field-error"><?php echo e($errors['description'] ?? ''); ?></span>
+            <label for="description">Deskripsi</label>
+            <textarea id="description" name="description" rows="5" required aria-describedby="description-error"><?php echo e($_POST['description'] ?? $listing['description']); ?></textarea>
+            <span id="description-error" class="field-error" aria-live="polite"><?php echo e($errors['description'] ?? ''); ?></span>
 
-            <label>Harga</label>
-            <input type="number" name="price" step="1" min="1000" value="<?php echo e($_POST['price'] ?? (string) (int) $listing['price']); ?>" required>
-            <span class="field-error"><?php echo e($errors['price'] ?? ''); ?></span>
+            <label for="price">Harga</label>
+            <input id="price" type="number" name="price" step="1" min="1000" value="<?php echo e($_POST['price'] ?? (string) (int) $listing['price']); ?>" required aria-describedby="price-error">
+            <span id="price-error" class="field-error" aria-live="polite"><?php echo e($errors['price'] ?? ''); ?></span>
 
-            <label>Kategori</label>
-            <select name="category_id" required>
+            <label for="category_id">Kategori</label>
+            <select id="category_id" name="category_id" required aria-describedby="category-error">
                 <?php foreach ($categories as $cat): ?>
                     <?php $selectedCategoryId = (int) ($_POST['category_id'] ?? $listing['category_id']); ?>
                     <option value="<?php echo (int) $cat['id']; ?>" <?php echo ($selectedCategoryId === (int) $cat['id']) ? 'selected' : ''; ?>>
@@ -196,13 +198,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </option>
                 <?php endforeach; ?>
             </select>
-            <span class="field-error"><?php echo e($errors['category_id'] ?? ''); ?></span>
+            <span id="category-error" class="field-error" aria-live="polite"><?php echo e($errors['category_id'] ?? ''); ?></span>
 
-            <label>URL Gambar</label>
-            <input type="url" name="image_url" value="<?php echo e($_POST['image_url'] ?? $existingImageUrl); ?>" placeholder="https://example.com/product.jpg">
-            <span class="field-error"><?php echo e($errors['image_url'] ?? ''); ?></span>
+            <label for="image_url">URL Gambar</label>
+            <input id="image_url" type="url" name="image_url" value="<?php echo e($_POST['image_url'] ?? $existingImageUrl); ?>" placeholder="https://example.com/product.jpg" aria-describedby="image-url-error">
+            <span id="image-url-error" class="field-error" aria-live="polite"><?php echo e($errors['image_url'] ?? ''); ?></span>
 
-            <label>Link penjualan (1–5)</label>
+            <fieldset class="link-group">
+                <legend>Link penjualan (1–5)</legend>
             <?php for ($index = 0; $index < 5; $index++): ?>
                 <?php
                     $savedLink = $existingLinks[$index] ?? [];
@@ -212,25 +215,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $urlValues = is_array($_POST['link_url'] ?? null) ? $_POST['link_url'] : [];
                     $urlValue = $urlValues[$index] ?? ($savedLink['url'] ?? '');
                 ?>
-                <select name="link_platform[]">
+                <label for="link-platform-<?php echo $index; ?>">Platform penjualan <?php echo $index + 1; ?></label>
+                <select id="link-platform-<?php echo $index; ?>" name="link_platform[]">
                     <?php foreach (['whatsapp', 'shopee', 'tokopedia', 'tiktok', 'other'] as $platformOption): ?>
                         <option value="<?php echo e($platformOption); ?>" <?php echo $platformValue === $platformOption ? 'selected' : ''; ?>><?php echo e(ucfirst($platformOption)); ?></option>
                     <?php endforeach; ?>
                 </select>
-                <input type="text" name="link_url[]" value="<?php echo e($urlValue); ?>" placeholder="https://..., atau wa.me/..." <?php echo $index === 0 ? 'required' : ''; ?>>
-                <span class="field-error"><?php echo e($errors['link_' . $index] ?? ($index === 0 ? ($errors['links'] ?? '') : '')); ?></span>
+                <label for="link-url-<?php echo $index; ?>">URL penjualan <?php echo $index + 1; ?></label>
+                <input id="link-url-<?php echo $index; ?>" type="text" name="link_url[]" value="<?php echo e($urlValue); ?>" placeholder="https://..., atau wa.me/..." <?php echo $index === 0 ? 'required' : ''; ?> aria-describedby="link-error-<?php echo $index; ?>">
+                <span id="link-error-<?php echo $index; ?>" class="field-error" aria-live="polite"><?php echo e($errors['link_' . $index] ?? ($index === 0 ? ($errors['links'] ?? '') : '')); ?></span>
             <?php endfor; ?>
+            </fieldset>
 
             <?php if ($isAdmin): ?>
-                <label>Status</label>
-                <select name="status">
+                <label for="status">Status</label>
+                <select id="status" name="status" aria-describedby="status-error">
                     <?php foreach ($allowedStatuses as $allowedStatus): ?>
                         <option value="<?php echo e($allowedStatus); ?>" <?php echo $listing['status'] === $allowedStatus ? 'selected' : ''; ?>>
                             <?php echo e(ucfirst($allowedStatus)); ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
-                <span class="field-error"><?php echo e($errors['status'] ?? ''); ?></span>
+                <span id="status-error" class="field-error" aria-live="polite"><?php echo e($errors['status'] ?? ''); ?></span>
             <?php endif; ?>
 
             <button type="submit" style="margin-top: 18px;">Update Produk</button>
