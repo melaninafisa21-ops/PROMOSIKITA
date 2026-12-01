@@ -78,11 +78,14 @@ PROMOSIKITA/
 ├── register.html                 # Halaman registrasi seller
 ├── dashboard.html                # Dashboard seller dan formulir listing
 ├── admin.html                    # Panel moderasi admin
-├── app.js                        # Logika aplikasi front-end
-├── styles.css                    # Gaya dan tata letak
+├── css/
+│   └── styles.css                # Gaya dan tata letak
+├── js/
+│   └── app.js                    # Logika aplikasi front-end
 ├── manifest.webmanifest          # Metadata Progressive Web App
 ├── sw.js                         # Service worker dan cache aset
-├── share-server.js               # Server berbagi lokal
+├── tools/
+│   └── share-server.js           # Server berbagi lokal
 ├── JALANKAN-PROMOSIKITA.bat      # Skrip menjalankan implementasi PHP di XAMPP
 ├── database/
 │   └── promosikita_xampp.sql     # Skema dan data awal MySQL
