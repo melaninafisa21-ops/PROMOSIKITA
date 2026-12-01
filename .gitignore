@@ -16,8 +16,15 @@
 /database/*.sqlite
 /database/*.sqlite3
 /database/*.db
+*.sqlite-wal
+*.sqlite-shm
 
 # Uploaded files and PHP sessions
+/php_app/config.php
+/php_app/cache/
+/php_app/tmp/
+/php_app/logs/
+/.phpunit.cache/
 /php_app/uploads/*
 !/php_app/uploads/.gitkeep
 *.sess

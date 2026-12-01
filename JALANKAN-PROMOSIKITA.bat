@@ -20,6 +20,16 @@ if not exist "%MYSQL_BIN%\mysqladmin.exe" (
   exit /b 1
 )
 
+if not exist "%~dp0php_app\config.php" (
+  echo Membuat konfigurasi PHP lokal dari template...
+  copy /y "%~dp0php_app\config.example.php" "%~dp0php_app\config.php" >nul
+  if errorlevel 1 (
+    echo Gagal membuat php_app\config.php dari template.
+    pause
+    exit /b 1
+  )
+)
+
 "%MYSQL_BIN%\mysqladmin.exe" -h 127.0.0.1 -u root ping >nul 2>nul
 if errorlevel 1 (
   echo Menyalakan MariaDB XAMPP...
