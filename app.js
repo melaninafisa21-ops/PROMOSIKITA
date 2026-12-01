@@ -130,7 +130,7 @@ function renderHomeProducts() {
   });
 
   container.innerHTML = visible.map(product => `
-    <article class="product" data-category="${product.category}">
+    <article class="product" data-category="${escapeHTML(product.category)}">
       <div class="product-image">${escapeHTML(product.emoji)}</div>
       <div class="product-body">
         <span class="tag">${escapeHTML(product.category)}</span>
@@ -208,10 +208,10 @@ function handleRegister() {
   form.addEventListener('submit', (event) => {
     event.preventDefault();
 
-    const name = form.name.value.trim();
-    const storeName = form.storeName.value.trim();
-    const email = form.email.value.trim();
-    const password = form.password.value;
+    const name = form.querySelector('[name="name"]').value.trim();
+    const storeName = form.querySelector('[name="storeName"]').value.trim();
+    const email = form.querySelector('[name="email"]').value.trim();
+    const password = form.querySelector('[name="password"]').value;
     const state = getState();
 
     if (state.users.some(user => user.email.toLowerCase() === email.toLowerCase())) {
@@ -277,12 +277,12 @@ function renderDashboard() {
     } else {
       tableBody.innerHTML = sellerProducts.map(product => `
       <tr>
-        <td>${product.title}</td>
-        <td>${product.store}</td>
-        <td>${product.category}</td>
+        <td>${escapeHTML(product.title)}</td>
+        <td>${escapeHTML(product.store)}</td>
+        <td>${escapeHTML(product.category)}</td>
         <td>${formatPrice(product.price)}</td>
-        <td><span class="badge ${product.status}">${product.status}</span></td>
-        <td>${product.clicks || 0}</td>
+        <td><span class="badge ${escapeHTML(product.status)}">${escapeHTML(product.status)}</span></td>
+        <td>${escapeHTML(product.clicks || 0)}</td>
       </tr>
       `).join('');
     }
@@ -390,15 +390,15 @@ function renderAdminPanel() {
 
   tableBody.innerHTML = state.products.map((product) => `
     <tr>
-      <td>${product.title}</td>
-      <td>${product.store}</td>
-      <td>${product.category}</td>
+      <td>${escapeHTML(product.title)}</td>
+      <td>${escapeHTML(product.store)}</td>
+      <td>${escapeHTML(product.category)}</td>
       <td>${formatPrice(product.price)}</td>
-      <td><span class="badge ${product.status}">${product.status}</span></td>
+      <td><span class="badge ${escapeHTML(product.status)}">${escapeHTML(product.status)}</span></td>
       <td>
         <div class="action-group">
-          <button class="btn btn-success admin-action" data-id="${product.id}" data-action="approved">Approve</button>
-          <button class="btn btn-danger admin-action" data-id="${product.id}" data-action="rejected">Reject</button>
+          <button class="btn btn-success admin-action" data-id="${escapeHTML(product.id)}" data-action="approved">Approve</button>
+          <button class="btn btn-danger admin-action" data-id="${escapeHTML(product.id)}" data-action="rejected">Reject</button>
         </div>
       </td>
     </tr>
@@ -460,7 +460,9 @@ function init() {
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').catch((error) => {
+        console.warn('PromosiKita: service worker registration failed.', error);
+      });
     });
   }
 }

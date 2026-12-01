@@ -446,8 +446,7 @@ select {
 }
 
 .auth-form,
-.listing-form,
-.admin-form {
+.listing-form {
   display: grid;
   gap: 16px;
 }
