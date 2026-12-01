@@ -3,7 +3,7 @@ require_once __DIR__ . '/functions.php';
 
 $conn = db_connect();
 
-$search = $_GET['search'] ?? '';
+$search = trim($_GET['search'] ?? '');
 $categoryId = isset($_GET['category']) ? (int) $_GET['category'] : 0;
 
 $sql = "
@@ -12,20 +12,15 @@ $sql = "
     JOIN categories c ON c.id = l.category_id
     JOIN stores s ON s.id = l.store_id
     WHERE l.status = 'approved'
+      AND (? = '' OR l.title LIKE ? OR c.name LIKE ?)
+      AND (? = 0 OR l.category_id = ?)
+    ORDER BY l.created_at DESC
 ";
-
-if ($search !== '') {
-    $searchLike = $conn->real_escape_string('%' . $search . '%');
-    $sql .= " AND (l.title LIKE '$searchLike' OR l.description LIKE '$searchLike' OR s.name LIKE '$searchLike') ";
-}
-
-if ($categoryId > 0) {
-    $sql .= ' AND l.category_id = ' . (int) $categoryId;
-}
-
-$sql .= ' ORDER BY l.created_at DESC';
-
-$result = $conn->query($sql);
+$searchLike = '%' . $search . '%';
+$stmt = $conn->prepare($sql);
+$stmt->bind_param('sssii', $search, $searchLike, $searchLike, $categoryId, $categoryId);
+$stmt->execute();
+$result = $stmt->get_result();
 $products = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
 $categories = get_category_options();
 ?>
@@ -80,7 +75,7 @@ $categories = get_category_options();
             <h1>Temukan produk UMKM pilihan terbaik</h1>
             <p>Etalase promosi produk pelaku UMKM dengan redirect ke kanal jualan asli.</p>
             <form method="GET" class="search-box">
-                <input type="text" name="search" value="<?php echo e($search); ?>" placeholder="Cari produk atau toko..." style="width: 320px;">
+                <input type="search" name="search" value="<?php echo e($search); ?>" placeholder="Cari berdasarkan judul atau kategori..." style="width: 320px;">
                 <select name="category">
                     <option value="0">Semua kategori</option>
                     <?php foreach ($categories as $cat): ?>
@@ -98,8 +93,8 @@ $categories = get_category_options();
         <div class="grid">
             <?php if (empty($products)): ?>
                 <div class="empty" style="grid-column: 1 / -1;">
-                    <h3>Belum ada produk tersedia</h3>
-                    <p>Produk yang sudah disetujui admin akan muncul di sini.</p>
+                    <h3>Belum ada produk</h3>
+                    <p><?php echo $search !== '' || $categoryId > 0 ? 'Coba ubah pencarian atau filter kategori.' : 'Produk yang disetujui admin akan muncul di sini.'; ?></p>
                 </div>
             <?php else: ?>
                 <?php foreach ($products as $product): ?>
