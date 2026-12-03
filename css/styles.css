@@ -161,6 +161,16 @@ select {
   color: var(--primary);
 }
 
+.nav-links a.btn-secondary {
+  background: white;
+  color: var(--primary-dark);
+}
+
+.nav-links a.btn-secondary:hover {
+  background: #fde8f0;
+  color: var(--primary-dark);
+}
+
 .btn-outline {
   background: transparent;
   color: var(--primary);

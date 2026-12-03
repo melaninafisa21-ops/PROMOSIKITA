@@ -1,4 +1,4 @@
-const CACHE_NAME = 'promosikita-v8';
+const CACHE_NAME = 'promosikita-v9';
 const ASSETS = [
   './',
   './index.html',
